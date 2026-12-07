@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelajah Data: Mengenal Data dan Diagram</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef6ff;--card:#fff;--tx:#17324d;--mut:#51708f;--bd:#cfe0f2;--pri:#2f7bd9;--pt:#fff;--soft:#e3f0ff;--hl:#fff3bf;--c0:#2f7bd9;--c1:#2fa86a;--c2:#f2b705;--c3:#f07d3c;--c4:#8a63d2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c2b;--card:#172a3f;--tx:#e8f1fb;--mut:#9db6d0;--bd:#2c4560;--soft:#1f3a57;--hl:#5a4a0f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c2b;--card:#172a3f;--tx:#e8f1fb;--mut:#9db6d0;--bd:#2c4560;--soft:#1f3a57;--hl:#5a4a0f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Nunito","Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:2px solid var(--bd);display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.brand{font-weight:800;font-size:18px;margin-right:auto;cursor:pointer}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:5px 12px}
+button:hover{border-color:var(--pri)}
+button.on,.go{background:var(--pri);border-color:var(--pri);color:var(--pt)}
+main{max-width:920px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:clamp(28px,6vw,44px);margin:.2em 0}h2{margin:.2em 0 .5em}h3{margin:.2em 0}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:16px;margin:14px 0;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.grid .card{margin:0}
+.hero{text-align:center;background:linear-gradient(135deg,var(--soft),var(--card));padding:26px 16px}
+.hero .big{font-size:56px;letter-spacing:6px}
+.go{font-size:19px;font-weight:800;padding:10px 26px;border-radius:30px;margin-top:8px}
+.menu{cursor:pointer;text-align:left}.menu:hover{border-color:var(--pri);transform:translateY(-2px)}
+.menu .e{font-size:34px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border-radius:20px;padding:4px 12px}
+.chip.on{background:var(--pri);color:var(--pt)}
+.tag{display:inline-block;border-radius:10px;padding:2px 10px;background:var(--soft);margin:2px}
+.sum{border-color:var(--c1);background:color-mix(in srgb,var(--c1) 12%,var(--card))}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+table{border-collapse:collapse;width:100%;max-width:520px}
+caption{font-weight:800;padding:6px;cursor:pointer}
+th,td{border:2px solid var(--bd);padding:6px 12px;text-align:left}
+th{background:var(--soft);cursor:pointer}td:last-child,th:last-child{text-align:right}
+tr[data-p]{cursor:pointer}tr[data-p]:hover td{background:var(--soft)}
+.sel td,.sel{background:var(--hl)!important}
+.colA td:first-child,.colA th:first-child,.colB td:last-child,.colB th:last-child{background:var(--hl)}
+.tot td{font-weight:800}
+.ket{color:var(--mut);cursor:pointer;margin:6px 0}
+#info,#pinfo{background:var(--soft);border-radius:14px;padding:10px 14px;min-height:48px;margin-top:10px}
+.plot{position:relative;height:260px;margin:24px 8px 0 40px;border-left:3px solid var(--tx);border-bottom:3px solid var(--tx)}
+.gl{position:absolute;left:0;right:0;border-top:1px dashed var(--bd)}
+.gl span{position:absolute;left:-36px;top:-12px;font-size:13px;color:var(--mut);width:28px;text-align:right}
+.bars{position:absolute;inset:0;display:flex;gap:2%;padding:0 2%}
+.col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.bar{width:72%;height:0;position:relative;border-radius:8px 8px 0 0;transition:height .7s cubic-bezier(.3,1.3,.5,1),filter .2s,transform .2s}
+.bar b{position:absolute;top:-24px;left:0;right:0;text-align:center}
+.col:hover .bar{filter:brightness(1.12)}
+.bar.sel{outline:4px solid var(--tx);transform:scaleX(1.12)}
+.cats{display:flex;gap:2%;padding:0 2%;margin:4px 8px 0 40px;font-size:13px;text-align:center}
+.cats span{flex:1;overflow-wrap:anywhere}
+.ax{color:var(--mut);font-size:13px;text-align:center}
+.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
+.er{display:flex;align-items:center;gap:6px}.er i{width:14px;height:14px;border-radius:4px}.er span{flex:1}.er b{min-width:26px;text-align:center}
+.er button{padding:0 10px;font-weight:800}
+.pie{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+svg.pv{width:min(100%,330px);height:auto}
+svg.pv path{cursor:pointer;stroke:var(--card);stroke-width:2;transition:transform .25s}
+.lg{display:flex;flex-direction:column;gap:6px}
+.lg div{cursor:pointer;display:flex;gap:8px;align-items:center;padding:3px 8px;border-radius:10px}.lg div.sel{outline:2px solid var(--tx)}
+.lg i{width:16px;height:16px;border-radius:5px}
+.f{font-size:18px;background:var(--soft);padding:8px 12px;border-radius:12px;margin:6px 0;text-align:center;font-weight:700}
+.raw{font-size:30px;line-height:1.5;letter-spacing:4px}
+.raw span{display:inline-block;animation:in .4s}
+.gr{display:flex;flex-wrap:wrap;gap:10px}.gr div{background:var(--soft);padding:8px 12px;border-radius:14px;animation:in .5s}
+</style>
+</head>
+<body>
+<header><div class="brand" data-go="0">📊 Jelajah Data</div><nav id="nav"></nav></header>
+<main id="app"></main>
+<script>
+const C=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const D={
+ekskul:{e:'🏀',t:'Ekstrakurikuler',u:'siswa',n:['Futsal','Basket','Badminton','Pramuka','Tari'],v:[12,8,10,6,4]},
+transport:{e:'🚲',t:'Transportasi ke sekolah',u:'siswa',n:['Jalan kaki','Sepeda','Motor','Angkot','Mobil'],v:[9,7,14,6,4]},
+hobi:{e:'🎨',t:'Hobi siswa',u:'siswa',n:['Membaca','Gim','Musik','Olahraga','Menggambar'],v:[7,11,9,10,3]}};
+const S={ch:0,set:'ekskul',v:{},sel:-1,p:'',tab:0,grp:false,disp:[0,0,0,0,0]};
+for(const k in D)S.v[k]=D[k].v.slice();
+const $=s=>document.querySelector(s);
+const cur=()=>({...D[S.set],v:S.v[S.set]});
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const NAV=['Beranda','1 Mengenal Data','2 Tabel','3 Diagram Batang','4 Diagram Lingkaran'];
+const sumBox=l=>`<div class="card sum"><h3>📝 Ringkasan</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+const editor=()=>`<div class="card"><h3>⚙️ Ubah data contoh</h3><p>Coba ganti contoh data atau tekan tombol + dan −. Tabel dan diagram ikut berubah.</p>
+<div class="chips">${Object.keys(D).map(k=>`<button class="chip ${k==S.set?'on':''}" data-set="${k}">${D[k].e} ${D[k].t}</button>`).join('')}</div><div class="ed" id="ed"></div>
+<button data-reset style="margin-top:8px">↺ Kembalikan data awal</button></div>`;
+const edIn=()=>{const d=cur();return d.n.map((x,i)=>`<div class="er"><i style="background:${C[i]}"></i><span>${x}</span><button data-d="${i},-1">−</button><b>${d.v[i]}</b><button data-d="${i},1">+</button></div>`).join('')};
+const step=()=>{const m=Math.max(5,Math.ceil(Math.max(...cur().v)/5)*5);return[m,m/5]};
+
+const V={
+0:()=>`<div class="card hero"><div class="big">🧑‍🎓📊📚</div><h1>Jelajah Data</h1><p style="font-size:18px">Belajar Data, Tabel, dan Diagram dengan Cara Menyenangkan</p><button class="go" data-go="1">Mulai Belajar ▶</button></div>
+<div class="grid">${[['🗂️','Mengenal Data','Apa itu data, jenisnya, cara mengumpulkan, dan cara mengelompokkannya.'],['📋','Tabel','Menyajikan data dalam baris dan kolom, lalu membaca informasinya.'],['📊','Diagram Batang','Membandingkan data lewat tinggi batang yang bisa kamu ubah sendiri.'],['🥧','Diagram Lingkaran','Mengubah frekuensi menjadi persentase dan sudut lingkaran.']].map((m,i)=>`<div class="card menu" data-go="${i+1}"><div class="e">${m[0]}</div><h3>${m[1]}</h3><p>${m[2]}</p></div>`).join('')}</div>`,
+1:()=>{const raw='ogmbogmoogbmogmbgoog',H={o:['⚽','Olahraga'],g:['🎮','Gim'],m:['🎵','Musik'],b:['📖','Membaca']};
+const tabs=[['👀','Pengamatan','Melihat langsung lalu mencatat. Contoh: mengamati alat transportasi yang dipakai teman saat tiba di sekolah.'],['🎤','Wawancara','Bertanya langsung kepada orang lain. Contoh: menanyakan makanan favorit setiap teman sekelas.'],['📝','Pencatatan','Menulis hasil di buku atau lembar data. Contoh: mencatat jumlah buku yang dimiliki tiap siswa.']];
+return`<h2>🗂️ BAB 1 · Mengenal Data</h2>
+<div class="card"><h3>Apa itu data?</h3><p><b>Data</b> adalah kumpulan keterangan atau fakta yang dikumpulkan dan dicatat, misalnya hobi, makanan favorit, atau jumlah buku. Data membantu kita mengambil keputusan.</p><div class="chips"><span class="tag">⚽ hobi siswa</span><span class="tag">🍜 makanan favorit</span><span class="tag">🚌 transportasi ke sekolah</span><span class="tag">📚 jumlah buku</span></div></div>
+<div class="grid"><div class="card"><h3>🏷️ Data kategori</h3><p>Berupa nama atau golongan. Contoh: hobi <i>musik</i>, makanan <i>bakso</i>, transportasi <i>sepeda</i>.</p></div><div class="card"><h3>🔢 Data angka</h3><p>Berupa bilangan hasil menghitung atau mengukur. Contoh: memiliki <i>12</i> buku, tinggi <i>150</i> cm.</p></div></div>
+<div class="card"><h3>Cara memperoleh data</h3><p>Klik salah satu cara:</p><div class="chips">${tabs.map((t,i)=>`<button class="chip ${i==S.tab?'on':''}" data-tab="${i}">${t[0]} ${t[1]}</button>`).join('')}</div><div id="info">${tabs[S.tab][2]}</div></div>
+<div class="card"><h3>Mengelompokkan data</h3><p>Data yang sama dikelompokkan, lalu dihitung. Ini hobi 20 siswa:</p>
+${S.grp?`<div class="gr">${Object.keys(H).map(k=>`<div>${H[k][0].repeat(raw.split(k).length-1)}<br><b>${H[k][1]}: ${raw.split(k).length-1}</b></div>`).join('')}</div>`:`<div class="raw">${[...raw].map(c=>`<span>${H[c][0]}</span>`).join('')}</div>`}
+<button data-grp style="margin-top:10px">${S.grp?'↩ Tampilkan data mentah':'🧺 Kelompokkan'}</button></div>
+<div class="card"><h3>Manfaat data</h3><div class="chips"><span class="tag">🍱 Kantin tahu menu favorit</span><span class="tag">🏫 Sekolah memilih ekskul</span><span class="tag">🌦️ Memperkirakan cuaca</span></div></div>
+${sumBox(['Data adalah kumpulan keterangan yang dicatat.','Ada data kategori dan data angka.','Data diperoleh lewat pengamatan, wawancara, dan pencatatan.','Data yang sama dikelompokkan agar mudah dihitung.'])}`},
+2:()=>`<h2>📋 BAB 2 · Penyajian Data dalam Tabel</h2>
+<div class="card"><p><b>Tabel</b> menyajikan data dalam baris dan kolom sehingga rapi dan mudah dibaca. Data mentah (daftar jawaban) dihitung per kategori menjadi <b>tabel frekuensi</b>. <b>Frekuensi</b> adalah banyaknya data pada satu kategori.</p></div>
+<div class="card"><h3>Tabel interaktif</h3><p>Klik judul, kepala kolom, baris, total, atau keterangan.</p><div id="tbl"></div><div id="pinfo"></div></div>
+${editor()}${sumBox(['Tabel terdiri dari judul, kolom, baris, dan keterangan.','Frekuensi adalah banyaknya data tiap kategori.','Total menunjukkan jumlah seluruh data.'])}`,
+3:()=>`<h2>📊 BAB 3 · Diagram Batang</h2>
+<div class="card"><p><b>Diagram batang</b> menyajikan data memakai batang berbentuk persegi panjang. Fungsinya membandingkan frekuensi antarkategori: batang yang lebih tinggi berarti datanya lebih banyak. Untuk membuatnya, ambil kategori dan frekuensi dari tabel, lalu tinggi batang disesuaikan dengan skala.</p>
+<p>Klik unsur ini:</p><div class="chips"><button class="chip" data-p="judul">Judul</button><button class="chip" data-p="sx">Sumbu horizontal</button><button class="chip" data-p="sy">Sumbu vertikal</button><button class="chip" data-p="kat">Kategori</button><button class="chip" data-p="skala">Skala</button></div></div>
+<div class="card"><h3 id="ctitle" style="text-align:center"></h3><div class="plot"><div id="grid"></div><div class="bars" id="bars"></div></div><div class="cats" id="cats"></div><div class="ax">Sumbu vertikal: frekuensi · Sumbu horizontal: kategori</div><div id="pinfo"></div></div>
+${editor()}${sumBox(['Diagram batang membandingkan data lewat tinggi batang.','Unsurnya: judul, sumbu, kategori, dan skala.','Membaca diagram: lihat kategori, lalu tarik ke angka pada sumbu vertikal.'])}`,
+4:()=>`<h2>🥧 BAB 4 · Diagram Lingkaran</h2>
+<div class="card"><p><b>Diagram lingkaran</b> menunjukkan bagian-bagian dari <b>keseluruhan</b> data. Seluruh lingkaran = 100% = 360°, jadi 1% sama dengan 3,6°. Cocok untuk melihat seberapa besar bagian tiap kategori.</p>
+<div class="f">Persentase = (Frekuensi ÷ Jumlah seluruh data) × 100%</div><div class="f">Sudut = (Frekuensi ÷ Jumlah seluruh data) × 360°</div></div>
+<div class="card"><h3 id="ctitle" style="text-align:center"></h3><div class="pie"><svg class="pv" viewBox="-110 -110 220 220" id="pie"></svg><div class="lg" id="lg"></div></div><div id="pinfo"></div><div id="ptbl" style="margin-top:10px"></div></div>
+${editor()}<div class="card"><h3>Satu data, tiga penyajian</h3><p>Data ekstrakurikuler yang sama tadi bisa ditulis sebagai tabel, diagram batang, atau diagram lingkaran. Tabel memberi angka tepat, diagram batang memudahkan membandingkan, dan diagram lingkaran memperlihatkan bagian dari keseluruhan.</p></div>
+${sumBox(['Persentase = frekuensi ÷ total × 100%.','Sudut = frekuensi ÷ total × 360°.','Jumlah semua bagian selalu 100% atau 360°.'])}`};
+
+function ip(p){const d=cur(),t=sum(d.v),[m,s]=step();
+if(p[0]=='r'){const i=+p.slice(1);return`Baris <b>${d.n[i]}</b>: ada ${d.v[i]} ${d.u}. Satu baris memuat satu kategori beserta frekuensinya.`}
+return{judul:'Judul menjelaskan data apa yang disajikan.',kat:'Kategori adalah nama kelompok data. Tiap kategori muncul satu kali.',frek:'Frekuensi adalah banyaknya data pada tiap kategori, diperoleh dengan menghitung.',tot:`Total = jumlah semua frekuensi = ${t}. Angka ini menjadi pembagi pada Bab 4.`,ket:'Keterangan menjelaskan satuan dan sumber data, misalnya jumlah siswa hasil pencatatan kelas.',sx:'Sumbu horizontal (mendatar) memuat kategori data.',sy:'Sumbu vertikal (tegak) memuat frekuensi. Makin tinggi batang, makin banyak datanya.',skala:`Skala adalah jarak angka yang sama pada sumbu vertikal. Di sini setiap garis naik ${s}, dan nilai tertinggi ${m}.`}[p]||''}
+
+function refresh(){const d=cur(),t=sum(d.v),box=$('#pinfo');
+if($('#ed'))$('#ed').innerHTML=edIn();
+if($('#tbl')){const P=S.p;$('#tbl').innerHTML=`<table class="${P=='kat'?'colA':P=='frek'?'colB':''}"><caption data-p="judul" class="${P=='judul'?'sel':''}">Tabel ${d.t} Siswa Kelas 7</caption><thead><tr><th data-p="kat">Kategori</th><th data-p="frek">Frekuensi (${d.u})</th></tr></thead><tbody>${d.n.map((x,i)=>`<tr data-p="r${i}" class="${P=='r'+i?'sel':''}"><td>${x}</td><td>${d.v[i]}</td></tr>`).join('')}<tr class="tot ${P=='tot'?'sel':''}" data-p="tot"><td>Total</td><td>${t}</td></tr></tbody></table><div class="ket ${P=='ket'?'sel':''}" data-p="ket">Keterangan: jumlah ${d.u} per kategori, dicatat oleh kelas.</div>`;
+box.innerHTML=P?ip(P):'👆 Pilih bagian tabel untuk melihat fungsinya.'}
+if($('#ctitle'))$('#ctitle').textContent=d.t+' Siswa Kelas 7 (total '+t+')';
+if($('#bars')){const[m,s]=step(),B=$('#bars'),k=S.set;
+$('#grid').innerHTML=Array.from({length:6},(_,i)=>`<div class="gl" style="bottom:${i*20}%"><span>${i*s}</span></div>`).join('');
+const set=()=>d.v.forEach((v,i)=>{const b=B.children[i].firstChild;b.style.height=v/m*100+'%';b.firstChild.textContent=v;b.classList.toggle('sel',S.sel==i)});
+if(B.dataset.k!=k){B.dataset.k=k;B.innerHTML=d.n.map((_,i)=>`<div class="col" data-b="${i}"><div class="bar" style="background:${C[i]}"><b></b></div></div>`).join('');$('#cats').innerHTML=d.n.map(x=>`<span>${x}</span>`).join('');requestAnimationFrame(()=>requestAnimationFrame(set))}else set();
+const i=S.sel;box.innerHTML=S.p&&i<0?ip(S.p):i>=0?`Batang <b>${d.n[i]}</b>: ${d.v[i]} ${d.u}. ${d.v[i]==Math.max(...d.v)?'Ini batang tertinggi.':'Selisih dengan batang tertinggi: '+(Math.max(...d.v)-d.v[i])+'.'}`:'👆 Klik sebuah batang atau unsur diagram.'}
+if($('#pie')){draw();const i=S.sel;
+$('#lg').innerHTML=d.n.map((x,j)=>`<div data-b="${j}" class="${i==j?'sel':''}"><i style="background:${C[j]}"></i>${x}</div>`).join('');
+box.innerHTML=i>=0&&t?`<b>${d.n[i]}</b> · frekuensi ${d.v[i]}<br>Persentase = ${d.v[i]}/${t} × 100% = <b>${fmt(d.v[i]/t*100)}%</b><br>Sudut = ${d.v[i]}/${t} × 360° = <b>${fmt(d.v[i]/t*360)}°</b>`:'👆 Klik satu bagian lingkaran atau keterangan warna.';
+$('#ptbl').innerHTML=`<table><tr><th>Kategori</th><th>f</th><th>%</th><th>Sudut</th></tr>${d.n.map((x,j)=>`<tr class="${i==j?'sel':''}"><td>${x}</td><td>${d.v[j]}</td><td>${t?fmt(d.v[j]/t*100):0}%</td><td>${t?fmt(d.v[j]/t*360):0}°</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${t}</td><td>${t?100:0}%</td><td>${t?360:0}°</td></tr></table>`;tween()}}
+
+let raf=0;
+function tween(){cancelAnimationFrame(raf);const from=S.disp.slice(),to=cur().v,t0=performance.now();
+const f=n=>{const k=Math.min(1,(n-t0)/600),e=1-Math.pow(1-k,3);S.disp=to.map((v,i)=>(from[i]||0)+(v-(from[i]||0))*e);draw();if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function draw(){const P=$('#pie');if(!P)return;const v=S.disp,t=sum(v),R=90;
+if(t<=0){P.innerHTML='<text y="5" text-anchor="middle" fill="currentColor">Data kosong</text>';return}
+let a=0,h='';v.forEach((x,i)=>{if(x<=0.001)return;const a1=a+x/t*2*Math.PI,m=(a+a1)/2,full=a1-a>6.28;
+const pt=(q,r)=>[r*Math.sin(q),-r*Math.cos(q)];const[x0,y0]=pt(a,R),[x1,y1]=pt(a1,R),[lx,ly]=pt(m,R*.62);
+const dd=full?`M0 ${-R}A${R} ${R} 0 1 1 0 ${R}A${R} ${R} 0 1 1 0 ${-R}Z`:`M0 0L${x0} ${y0}A${R} ${R} 0 ${a1-a>Math.PI?1:0} 1 ${x1} ${y1}Z`;
+const o=S.sel==i?pt(m,10):[0,0];
+h+=`<path d="${dd}" fill="${C[i]}" data-b="${i}" style="transform:translate(${o[0]}px,${o[1]}px)"/>`+(x/t>.06?`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#102338" pointer-events="none">${fmt(x/t*100)}%</text>`:'');a=a1});P.innerHTML=h}
+
+function render(){$('#app').innerHTML=V[S.ch]();
+$('#nav').innerHTML=NAV.map((n,i)=>`<button class="${i==S.ch?'on':''}" data-go="${i}">${n}</button>`).join('');
+if(S.ch>0)$('#app').insertAdjacentHTML('beforeend',`<div class="foot"><button data-go="${S.ch-1}">◀ Sebelumnya</button>${S.ch<4?`<button class="go" data-go="${S.ch+1}">Selanjutnya ▶</button>`:'<span></span>'}</div>`);
+refresh()}
+function go(n){S.ch=n;S.sel=-1;S.p='';S.disp=[0,0,0,0,0];render();scrollTo({top:0,behavior:'smooth'})}
+
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
+if(x=q('[data-go]'))return go(+x.dataset.go);
+if(x=q('[data-tab]')){S.tab=+x.dataset.tab;return render()}
+if(q('[data-grp]')){S.grp=!S.grp;return render()}
+if(x=q('[data-set]')){S.set=x.dataset.set;S.sel=-1;S.p='';S.disp=[0,0,0,0,0];return render()}
+if(q('[data-reset]')){S.v[S.set]=D[S.set].v.slice();return refresh()}
+if(x=q('[data-d]')){const[i,dl]=x.dataset.d.split(',').map(Number),a=S.v[S.set];a[i]=Math.max(0,Math.min(30,a[i]+dl));return refresh()}
+if(x=q('[data-b]')){const i=+x.dataset.b;S.sel=S.sel==i?-1:i;S.p='';return refresh()}
+if(x=q('[data-p]')){S.p=x.dataset.p;S.sel=-1;return refresh()}});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,636 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Petualangan Detektif Data</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Layout: HUD bar on top, one centered stage (max 1040px) over a themed scene. Each level is a hero (character + speech bubble) above a working panel. Single bright look by choice: a children's game. */
+:root{
+  --sky:#1b82c9;--sky-d:#14649c;--sun:#ffd23f;--leaf:#1f9a5c;--leaf-d:#167548;--tang:#d9560f;--tang-d:#a8420b;--grape:#7c4ddb;--rose:#e04668;
+  --ink:#1d2a4d;--ink2:#4a5a85;--paper:#ffffff;--mist:#eef7ff;--line:#cfe0f5;
+  --f-display:'Fredoka','Trebuchet MS','Segoe UI',sans-serif;--f-body:'Nunito','Segoe UI',Arial,sans-serif;
+  --sc1:#7ccbff;--sc2:#fff4cf;--h1:#86dc9c;--h2:#4fc47f;
+  --shadow:0 5px 0 rgba(29,42,77,.14),0 16px 30px rgba(29,42,77,.12);
+  color-scheme:light;
+}
+body[data-scene="1"]{--sc1:#8fd5ff;--sc2:#e9f8ff;--h1:#86dc9c;--h2:#4fc47f}
+body[data-scene="2"]{--sc1:#b7a6ff;--sc2:#ece7ff;--h1:#a4a9ff;--h2:#8189f2}
+body[data-scene="3"]{--sc1:#ffc08a;--sc2:#fff1dc;--h1:#ffb26b;--h2:#f08e3f}
+body[data-scene="4"]{--sc1:#8be3b5;--sc2:#e7fff2;--h1:#5fd392;--h2:#34b672}
+body[data-scene="5"]{--sc1:#7d6fe0;--sc2:#f4eaff;--h1:#b9a4ff;--h2:#8d70f2}
+*{box-sizing:border-box}
+body{margin:0;padding-block:0 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background-color:#bfe6ff;background-image:linear-gradient(180deg,var(--sc1),var(--sc2) 62%);background-attachment:fixed;color:var(--ink);font:700 17px/1.5 var(--f-body);min-height:100%;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--sc1)}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,h4,h5{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.15}
+p{margin:0}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+#scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#scene svg{position:absolute;bottom:0;left:0;width:100%;height:38vh;min-height:180px}
+#scene .sun{position:absolute;top:70px;right:8%;width:90px;height:90px;border-radius:50%;background:#ffe36e;box-shadow:0 0 0 14px rgba(255,227,110,.35),0 0 0 32px rgba(255,227,110,.18)}
+#scene .cloud{position:absolute;width:120px;height:38px;border-radius:30px;background:#fff;opacity:.85;animation:drift 60s linear infinite}
+#scene .cloud::before,#scene .cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+#scene .cloud::before{width:50px;height:50px;left:16px;top:-24px}
+#scene .cloud::after{width:36px;height:36px;left:62px;top:-16px}
+#scene .c1{top:120px;left:-140px}#scene .c2{top:230px;left:-140px;animation-duration:85s;animation-delay:-30s;transform:scale(.8)}
+@keyframes drift{to{transform:translateX(calc(100vw + 300px))}}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;max-width:1040px;margin:10px auto 0;background:rgba(255,255,255,.94);border:3px solid var(--ink);border-radius:20px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;box-shadow:var(--shadow)}
+.brand{font:700 1.05rem var(--f-display);background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:4px 12px;letter-spacing:.04em}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stat{background:var(--mist);border:2px solid var(--line);border-radius:12px;padding:2px 10px;font-weight:800;white-space:nowrap}
+.stat i{font-style:normal;opacity:.22}
+#hLives{color:var(--rose)}
+.hnav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.prog{flex-basis:100%;height:14px;border-radius:9px;background:#e3eefb;border:2px solid var(--ink);overflow:hidden;position:relative}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf),#6bdc9b);transition:width .6s}
+.prog span{position:absolute;inset:0;font-size:.68rem;line-height:10px;text-align:center;color:var(--ink);font-weight:800}
+.btn{font:700 1rem var(--f-display);border:0;border-radius:16px;padding:.62em 1.15em;background:var(--sky);color:#fff;box-shadow:0 4px 0 var(--sky-d);transition:transform .08s,box-shadow .08s;letter-spacing:.01em}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sky-d)}
+.btn.go{background:var(--leaf);box-shadow:0 4px 0 var(--leaf-d)}
+.btn.warm{background:var(--tang);box-shadow:0 4px 0 var(--tang-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 3px 0 rgba(29,42,77,.25);padding:.4em .9em}
+.btn.sm{font-size:.88rem;padding:.35em .8em}
+.btn.big{font-size:1.3rem;padding:.7em 1.5em}
+.btn[disabled]{opacity:.4;cursor:not-allowed;filter:none}
+.btn.pulse{animation:pulse 1s ease-in-out 3}
+.btn.off{opacity:.55;text-decoration:line-through}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#app{max-width:1040px;margin:18px auto 0;position:relative;z-index:1}
+#app.in{animation:slidein .45s ease both}
+@keyframes slidein{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.panel,.card{background:var(--paper);border:3px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}.row.between{justify-content:space-between}
+.hero{display:flex;gap:12px;align-items:flex-end;margin-bottom:14px}
+.cwrap{width:112px;flex:none;animation:float 3.2s ease-in-out infinite}
+.cwrap .char{width:100%;height:auto;display:block;overflow:visible}
+@keyframes float{50%{transform:translateY(-6px)}}
+.bubble{position:relative;background:#fffbe6;border:3px solid var(--ink);border-radius:20px;padding:12px 16px;box-shadow:0 4px 0 rgba(29,42,77,.15);animation:popin .35s both;min-width:0;flex:1}
+.bubble::before{content:"";position:absolute;left:-13px;bottom:22px;width:20px;height:20px;background:#fffbe6;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
+.bubble .who{display:block;font:700 .82rem var(--f-display);color:var(--tang);letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+@keyframes popin{from{opacity:0;transform:scale(.9) translateY(6px)}to{opacity:1;transform:none}}
+.lvl-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
+.place small{display:block;font:700 .75rem var(--f-display);text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}
+.place b{font:700 1.2rem var(--f-display)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:0 0 0 auto;padding:0}
+.chips li{font:700 .8rem var(--f-display);padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.7);border:2px solid var(--line);color:var(--ink2)}
+.chips li.done{background:var(--leaf);color:#fff;border-color:var(--leaf-d)}
+.chips li.now{background:var(--sun);color:var(--ink);border-color:var(--ink)}
+.lvl-nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.lesson{background:var(--mist);border:3px dashed var(--sky);border-radius:20px;padding:16px;animation:popin .35s both}
+.lesson h3{margin-bottom:8px;font-size:1.35rem}
+.lesson p+p{margin-top:8px}
+.dots{display:flex;gap:7px;justify-content:center;margin:12px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:#cfdcee}
+.dots i.on{background:var(--tang);transform:scale(1.25)}.dots i.seen{background:var(--leaf)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tile{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:10px 12px;font-size:.95rem;min-width:0}
+.tile b{display:block;font:700 1rem var(--f-display)}
+.tile.a{background:#fff2c2}.tile.b{background:#d8f6e4}.tile.c{background:#e4dcff}.tile.d{background:#ffe0cc}
+.formula{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;font:700 1.05rem var(--f-display);text-align:center;margin:8px 0;overflow-x:auto}
+.formula small{display:block;font:700 .8rem var(--f-body);color:var(--ink2)}
+.rc{display:inline-flex;flex-direction:column;align-items:center;min-width:46px;padding:2px 5px;margin:2px;border-radius:10px;background:#fff;border:2px solid var(--line);font-size:1.25rem;line-height:1.1}
+.rc small{font-size:.6rem;font-weight:800;color:var(--ink2)}
+.rc.hl{background:var(--sun);border-color:var(--ink);transform:scale(1.1)}
+.tbl{border-collapse:separate;border-spacing:0;width:100%;max-width:440px;background:#fff;border:3px solid var(--ink);border-radius:14px;overflow:hidden;font-size:1rem}
+.tbl th{background:var(--sky);color:#fff;font:700 .95rem var(--f-display);text-align:left;padding:7px 12px}
+.tbl td{padding:7px 12px;border-top:2px solid var(--line)}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;width:110px}
+.tbl th.num{text-align:right}
+.tbl tr.sum td{background:#fff2c2;font-weight:800;border-top:3px solid var(--ink)}
+.tbl .sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;border:2px solid var(--ink)}
+.qm{display:inline-block;min-width:1.6em;background:var(--sun);border:2px solid var(--ink);border-radius:8px;text-align:center;animation:pulse 1.4s infinite}
+.tbl input{width:84px;font:700 1rem var(--f-body);padding:4px 8px;border:2.5px solid var(--ink);border-radius:10px;text-align:right}
+.tbl tr.bad input,input.bad{border-color:var(--rose);background:#fff0f3}
+.tbl tr.ok input,input.ok{border-color:var(--leaf);background:#e6fbef}
+.tbl td.lbl{cursor:pointer}
+.chartwrap{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 10px 8px;min-width:0}
+.chart{width:100%;height:auto;display:block;max-width:560px;margin:0 auto}
+.chart .grid{stroke:#dbe7f6;stroke-width:1.5}
+.chart .axis{stroke:var(--ink);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chart .axis.hlv,.chart .axis.hlh{stroke-width:6}
+.chart .axis.hlv{stroke:var(--tang)}.chart .axis.hlh{stroke:var(--leaf)}
+.chart .tick{font:700 13px var(--f-body);fill:var(--ink2)}
+.chart .cat{font:700 13px var(--f-body);fill:var(--ink)}
+.chart .catE{font-size:17px}
+.chart .atitle{font:700 12px var(--f-body);fill:var(--ink2)}
+.chart .val{font:700 16px var(--f-display);fill:var(--ink)}
+.chart .bargrp,.chart .slice{cursor:pointer}
+.chart .bargrp:hover .bar,.chart .slice:hover .sl{filter:brightness(1.1)}
+.chart .sel .bar,.chart .sel .sl{stroke:var(--ink);stroke-width:4}
+.chart .bar.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .75s cubic-bezier(.2,1.25,.4,1) both}
+.chart .ghost{fill:rgba(27,130,201,.2);stroke:var(--sky);stroke-width:2.5;stroke-dasharray:6 5}
+.chart .guide{stroke:var(--tang);stroke-width:3;stroke-dasharray:6 5}
+.chart .hi .bar{stroke:var(--leaf);stroke-width:5}.chart .lo .bar{stroke:var(--rose);stroke-width:5}
+.chart .plabel{font:700 20px var(--f-display);fill:#fff;stroke:var(--ink);stroke-width:4;paint-order:stroke;pointer-events:none;transition:opacity .4s}
+.chart .plabel.late{opacity:0}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.tip{min-height:1.6em;text-align:center;font-weight:800;margin-top:6px;color:var(--ink2)}
+.tip.flash{animation:popin .3s both;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin-top:4px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:5px;border:2px solid var(--ink)}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:1fr}.cwrap{width:84px}.panel,.card{padding:14px;border-radius:22px}.hnav{margin-left:0}}
+.ctrl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ctrl h4{font-size:1rem;color:var(--ink2)}
+.brow{display:grid;grid-template-columns:minmax(80px,1fr) minmax(90px,1.4fr) 34px auto;gap:8px;align-items:center;background:var(--mist);border-radius:14px;padding:6px 10px}
+.brow input[type=range]{width:100%;accent-color:var(--tang);min-width:0}
+.brow output{font:700 1.1rem var(--f-display);text-align:center}
+.brow.done{background:#d8f6e4}
+.msg{min-height:1.6em;margin-top:10px;font-weight:800;text-align:center}
+.msg.good{color:var(--leaf-d)}.msg.bad{color:#b2243f}
+.fld{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+.fld input{width:100%;max-width:150px;font:700 1.05rem var(--f-body);padding:6px 10px;border:2.5px solid var(--ink);border-radius:10px}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats button{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:4px 12px;font-weight:800}
+.cats button.on{background:var(--sun)}.cats button.done{background:#d8f6e4;border-color:var(--leaf)}
+.assign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+@media(max-width:760px){.assign{grid-template-columns:1fr}}
+.pool{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:var(--mist);border:3px dashed var(--sky);border-radius:18px;padding:10px;min-height:90px}
+.dcard{background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:6px 12px;font-weight:800;box-shadow:0 3px 0 rgba(29,42,77,.2);cursor:grab;text-align:left}
+.dcard.sel{background:var(--sun);transform:translateY(-3px)}
+.dcard.shake,.kid.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bins{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.bin{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 10px;min-height:96px;position:relative;cursor:pointer;transition:background .15s}
+.bin.over,.bin:hover{background:#fff7d0}
+.bin h5{font-size:1rem;padding-right:34px}
+.bin .cnt{position:absolute;top:6px;right:8px;background:var(--sky);color:#fff;border-radius:10px;min-width:28px;text-align:center;font:700 1rem var(--f-display);padding:0 6px}
+.binbox{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;font-size:1.25rem}
+.binbox .mini{animation:popin .3s both}
+.collect{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.collect{grid-template-columns:1fr}}
+.crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.kid{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:4px 2px;font-size:.78rem;font-weight:800;display:flex;flex-direction:column;align-items:center;transition:transform .12s}
+.kid:hover{transform:translateY(-3px)}.kid.got{background:#d8f6e4;opacity:.75}
+.kidsvg{width:46px;height:50px}
+.dock{background:#fff7d0;border:3px solid var(--ink);border-radius:18px;padding:10px;align-self:start}
+.dock h4{font-size:1rem;display:flex;justify-content:space-between;gap:8px}
+.dockcards{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:60px;font-size:1.5rem}
+.dockcards .dc{animation:popin .35s both;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 4px}
+.flycard{position:fixed;z-index:70;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:2px 10px;font:700 1rem var(--f-display);pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.qhead{display:flex;gap:12px;align-items:center;font:700 .95rem var(--f-display);color:var(--ink2);margin-bottom:12px}
+.bar-mini{flex:1;height:12px;border-radius:8px;background:#e3eefb;border:2px solid var(--ink);overflow:hidden}
+.bar-mini i{display:block;height:100%;background:var(--tang);transition:width .5s}
+.qtext{font-size:1.25rem;margin:10px 0 12px}
+.qviz{margin-bottom:6px;overflow-x:auto}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:800;box-shadow:0 3px 0 rgba(29,42,77,.2)}
+.opt:hover:not([disabled]){background:#fff7d0}
+.opt.right{background:#d8f6e4;border-color:var(--leaf)}.opt.wrong{background:#ffe3e8;border-color:var(--rose);opacity:.7}
+.numin{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.numin input{width:140px;font:700 1.2rem var(--f-body);padding:8px 12px;border:3px solid var(--ink);border-radius:14px}
+.fb{margin-top:12px;border-radius:18px;padding:12px 14px;border:3px solid var(--ink);animation:popin .3s both}
+.fb.good{background:#d8f6e4}.fb.bad{background:#fff0d6}
+.fb b.t{font:700 1.1rem var(--f-display);display:block;margin-bottom:2px}
+.fb .row{margin-top:8px}
+.stars{display:flex;gap:6px;justify-content:center;font-size:3rem;color:#d3dbe8;margin:6px 0}
+.stars span.on{color:#ffb800;animation:starin .6s both;text-shadow:0 3px 0 #b57a00}
+@keyframes starin{from{transform:scale(0) rotate(-120deg)}to{transform:none}}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.sumgrid .tile{text-align:center}.sumgrid .tile b{font-size:1.7rem}
+.miss{margin:8px 0;padding:10px 12px;border-radius:14px;background:#fff7d0;border:2.5px solid var(--ink);font-size:.95rem}
+.home{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;padding:10px 0 20px}
+@media(max-width:820px){.home{grid-template-columns:1fr}}
+.kicker{font:700 .95rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--tang-d);background:#fff;display:inline-block;padding:3px 14px;border:3px solid var(--ink);border-radius:99px;margin-bottom:12px}
+.home h1{font-size:clamp(2.2rem,6vw,3.8rem);color:#fff;text-shadow:0 4px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -2px 0 var(--ink),-3px -2px 0 var(--ink);margin-bottom:12px;letter-spacing:.01em}
+.home .lead{background:rgba(255,255,255,.9);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin-bottom:16px;max-width:520px}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(255,255,255,.78);border:3px solid var(--ink);border-radius:28px;padding:16px;box-shadow:var(--shadow)}
+.cast div{text-align:center;font:700 .88rem var(--f-display)}
+.cast .cwrap{width:min(120px,100%);margin:0 auto}
+.mapwrap .map{position:relative;height:clamp(300px,46vw,420px);background:rgba(255,255,255,.55);border:3px solid var(--ink);border-radius:28px;overflow:hidden;margin-top:12px}
+.road{position:absolute;inset:0;width:100%;height:100%}
+.road polyline{fill:none;stroke:#fff;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.road polyline.dash{stroke:var(--ink);stroke-width:3;stroke-dasharray:3 12;vector-effect:non-scaling-stroke}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;width:96px;padding:0}
+.node .nnum{width:58px;height:58px;border-radius:50%;background:var(--sun);border:4px solid var(--ink);display:grid;place-items:center;font:700 1.6rem var(--f-display);box-shadow:0 5px 0 rgba(29,42,77,.25);transition:transform .15s}
+.node:hover .nnum{transform:scale(1.1)}
+.node.done .nnum{background:var(--leaf);color:#fff}
+.node.locked{opacity:.6}.node.locked .nnum{background:#d4dbe8}
+.node.open .nnum{animation:pulse 1.6s infinite}
+.node b{font:700 .78rem/1.1 var(--f-display);background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:2px 6px}
+.node em{font-style:normal;color:#e0a000;letter-spacing:1px;font-size:.95rem;text-shadow:0 1px 0 #7a5400}
+@media(max-width:560px){.node{width:72px}.node .nnum{width:46px;height:46px;font-size:1.25rem}.node b{font-size:.64rem}}
+.nbtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.nbtabs .btn.on{background:var(--sun);color:var(--ink)}
+.badges{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.badge{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px}
+.badge .em{font-size:2.2rem;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--sun);border:3px solid var(--ink);flex:none}
+.badge.lock{opacity:.55;filter:grayscale(1)}
+.badge small{display:block;color:var(--ink2);font-weight:700}
+.topics{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.topics button{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px;text-align:left;box-shadow:0 4px 0 rgba(29,42,77,.2)}
+.topics button:hover{background:#fff7d0}.topics b{display:block;font:700 1.15rem var(--f-display)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.cpop{position:fixed;z-index:75;font:700 1.5rem var(--f-display);color:var(--tang);text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff;animation:rise 1s ease-out forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-60px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);z-index:90;background:var(--ink);color:#fff;padding:10px 18px;border-radius:16px;font-weight:800;opacity:0;transition:.3s;max-width:90vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#curtain{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,var(--grape),var(--sky));display:grid;place-items:center;transform:translateX(-101%);pointer-events:none}
+#curtain span{font:700 clamp(1.6rem,6vw,3rem) var(--f-display);color:#fff;text-shadow:0 4px 0 var(--ink);text-align:center;padding:0 20px}
+#curtain.on{transform:none;transition:transform .5s cubic-bezier(.7,0,.3,1);pointer-events:auto}
+#curtain.off{transform:translateX(101%);transition:transform .5s cubic-bezier(.7,0,.3,1)}
+.note{font-size:.92rem;color:var(--ink2)}
+.tag{display:inline-block;background:var(--sun);border:2px solid var(--ink);border-radius:10px;padding:0 8px;font-weight:800}
+.sx{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#scene .cloud{display:none}}
+</style>
+
+<div id="scene" aria-hidden="true">
+  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+  <svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 160Q150 70 320 150T640 130T1000 140V300H0Z" fill="var(--h1)"/><path d="M0 220Q200 140 420 215T800 200T1000 215V300H0Z" fill="var(--h2)"/></svg>
+</div>
+
+<header class="hud">
+  <button class="brand" data-act="home" aria-label="Ke beranda">DETEKTIF DATA</button>
+  <div class="stats">
+    <span class="stat" title="Koin">🪙 <b id="hCoin">0</b></span>
+    <span class="stat" id="hLives" title="Energi detektif"></span>
+    <span class="stat" title="Bintang">⭐ <b id="hStar">0</b></span>
+  </div>
+  <nav class="hnav" aria-label="Menu">
+    <button class="btn ghost sm" data-act="map">Peta</button>
+    <button class="btn ghost sm" data-act="notebook">Buku Catatan</button>
+    <button class="btn ghost sm" data-act="gallery">Penghargaan</button>
+    <button class="btn ghost sm" data-act="practice">Latihan Bebas</button>
+    <button class="btn ghost sm" id="bSfx" data-act="sfx" aria-label="Efek suara">🔊 Suara</button>
+    <button class="btn ghost sm" id="bMus" data-act="music" aria-label="Musik latar">🎵 Musik</button>
+  </nav>
+  <div class="prog" title="Kemajuan petualangan"><i id="hProg"></i><span id="hProgT">0/5 misi</span></div>
+</header>
+
+<main id="app"></main>
+<div id="fx" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="curtain" aria-hidden="true"><span></span></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const H=s=>{const t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstElementChild};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=x=>String(Math.round(x*10)/10).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>parseFloat(String(v).trim().replace(',','.'));
+const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK='#1d2a4d';
+
+/* ---------- state ---------- */
+const KEY='pdd-v1';
+const fresh=()=>({coins:0,right:0,asked:0,lives:5,done:{},stars:{},badges:{},topic:{},sfx:true,music:false,practiced:0});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+S.music=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- sound ---------- */
+let AC,mTimer,mi=0;
+function beep(f,d,type,vol,delay){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.07,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+.02)}catch(e){}}
+function sfx(k){if(!S.sfx)return;({ok:()=>{beep(660,.15,'triangle',.08);beep(880,.25,'triangle',.08,.12)},bad:()=>beep(200,.3,'sawtooth',.04),tick:()=>beep(520,.07,'square',.03),win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.3,'triangle',.08,i*.13)),coin:()=>{beep(988,.08,'square',.04);beep(1319,.2,'square',.04,.07)}}[k]||(()=>{}))()}
+const NOTES=[262,330,392,523,392,330,294,370,440,587,440,370,262,330,392,330];
+function music(on){clearInterval(mTimer);if(on){mTimer=setInterval(()=>{beep(NOTES[mi++%NOTES.length],.5,'triangle',.025)},440)}}
+
+/* ---------- fx ---------- */
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+function confetti(){if(reduced)return;const fx=$('#fx'),c=['#ffd23f','#ff6b6b','#4db8f5','#34c27a','#8b5cf6','#ff8a3d'];for(let i=0;i<46;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=rnd(c);e.style.animationDelay=Math.random()*.6+'s';e.style.transform='rotate('+Math.random()*180+'deg)';fx.appendChild(e);setTimeout(()=>e.remove(),3400)}}
+function pop(text,near){const r=(near&&near.getBoundingClientRect())||{left:innerWidth/2,top:innerHeight/2,width:0,height:0};const e=H(`<div class="cpop">${text}</div>`);e.style.left=r.left+r.width/2-20+'px';e.style.top=r.top+r.height/2-10+'px';$('#fx').appendChild(e);setTimeout(()=>e.remove(),1100)}
+function fly(from,to,label,cb){if(reduced||!from||!to){cb&&cb();return}const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),c=H(`<div class="flycard">${label}</div>`);$('#fx').appendChild(c);c.style.left=a.left+a.width/2+'px';c.style.top=a.top+a.height/2+'px';const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);const an=c.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${dy*.5-70}px)) scale(1.25)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.45)`,opacity:.7}],{duration:800,easing:'ease-in-out'});an.onfinish=()=>{c.remove();cb&&cb()}}
+function curtain(label,cb){const c=$('#curtain');if(reduced){cb();return}$('span',c).textContent=label||'';c.className='on';setTimeout(()=>{cb();c.className='off'},560);setTimeout(()=>{c.className=''},1160)}
+
+/* ---------- gamification ---------- */
+const BADGES=[
+ {id:'b1',n:'Bintang Pengumpul Data',e:'🔍',d:'Selesaikan Level 1'},
+ {id:'b2',n:'Ahli Penyusun Tabel',e:'📋',d:'Selesaikan Level 2'},
+ {id:'b3',n:'Master Diagram Batang',e:'📊',d:'Selesaikan Level 3'},
+ {id:'b4',n:'Penjelajah Diagram Lingkaran',e:'🥧',d:'Selesaikan Level 4'},
+ {id:'b5',n:'Detektif Data Terhebat',e:'🏆',d:'Selesaikan Level 5'},
+ {id:'bx',n:'Teliti Sekali',e:'🎯',d:'Raih 3 bintang di satu level'},
+ {id:'bc',n:'Kolektor Koin',e:'🪙',d:'Kumpulkan 150 koin'},
+ {id:'bp',n:'Pelatih Rajin',e:'💪',d:'Selesaikan satu sesi Latihan Bebas'}];
+function award(id){if(S.badges[id])return;S.badges[id]=1;const b=BADGES.find(x=>x.id===id);toast('Lencana baru: '+b.n+' '+b.e);sfx('win');save()}
+function gain(n,near){S.coins+=n;pop('+'+n+' 🪙',near);sfx('coin');if(S.coins>=150)award('bc');save();hud()}
+function wrongHit(){S.lives--;if(S.lives<=0){S.lives=3;toast('Energi habis! Dito memberi 3 ❤ baru. Jangan menyerah!')}save();hud()}
+function hud(){$('#hCoin').textContent=S.coins;$('#hLives').innerHTML='❤'.repeat(S.lives)+'<i>'+'❤'.repeat(Math.max(0,5-S.lives))+'</i>';$('#hStar').textContent=Object.values(S.stars).reduce((a,b)=>a+b,0);const dn=[1,2,3,4,5].filter(n=>S.done[n]).length;$('#hProg').style.width=dn*20+'%';$('#hProgT').textContent=dn+'/5 misi';$('#bSfx').classList.toggle('off',!S.sfx);$('#bMus').classList.toggle('off',!S.music)}
+
+/* ---------- datasets ---------- */
+const COLS=['#ff6b6b','#ffa63d','#ffd23f','#46c97d','#3ea5f0','#9b6cf3'];
+let uid=0;const DSR={};
+function mkDS(o){const items=o.items.map((x,i)=>({name:x[0],e:x[1],f:x[2],c:COLS[i%COLS.length]}));const n=items.reduce((a,b)=>a+b.f,0);const r9=x=>Math.round(x*1e9)/1e9;items.forEach(i=>{i.pct=r9(i.f/n*100);i.ang=r9(i.f/n*360)});const ds=Object.assign({unit:'siswa'},o,{items,n,max:Math.max(...items.map(i=>i.f)),min:Math.min(...items.map(i=>i.f))});ds.id='d'+(++uid);DSR[ds.id]=ds;return ds}
+function makeRaw(ds,seed){let s=seed||7;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};const a=[];ds.items.forEach(it=>{for(let k=0;k<it.f;k++)a.push(it.name)});for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const FRUIT_RAW=['Apel','Jeruk','Mangga','Apel','Pisang','Jeruk','Mangga','Apel','Pisang','Mangga','Jeruk','Apel','Mangga','Jeruk','Pisang','Apel','Mangga','Jeruk','Apel','Pisang'];
+const FRUIT=mkDS({title:'Buah kesukaan siswa',cat:'Jenis Buah',items:[['Apel','🍎',6],['Jeruk','🍊',5],['Mangga','🥭',5],['Pisang','🍌',4]]});
+FRUIT.raw=FRUIT_RAW;
+(function(){const t={};FRUIT_RAW.forEach(r=>t[r]=(t[r]||0)+1);FRUIT.items.forEach(i=>{if(t[i.name]!==i.f)throw new Error('data buah tidak konsisten')})})();
+const LIB=mkDS({title:'Pengunjung perpustakaan',cat:'Hari',unit:'pengunjung',items:[['Senin','📅',12],['Selasa','📅',8],['Rabu','📅',10],['Kamis','📅',6],['Jumat','📅',14]]});
+const SPORT=mkDS({title:'Olahraga favorit',cat:'Olahraga',items:[['Sepak bola','⚽',9],['Basket','🏀',10],['Voli','🏐',6],['Renang','🏊',5]]});
+const FOOD=mkDS({title:'Makanan favorit',cat:'Makanan',items:[['Nasi goreng','🍛',8],['Mie ayam','🍜',6],['Bakso','🥘',4],['Sate','🍢',2]]});
+const EKS=mkDS({title:'Ekstrakurikuler yang diminati',cat:'Ekskul',items:[['Pramuka','⛺',7],['Basket','🏀',5],['Musik','🎸',4],['Robotik','🤖',4]]});
+EKS.raw=makeRaw(EKS,11);
+const THEMES=[
+ {title:'Olahraga favorit',cat:'Olahraga',pool:[['Sepak bola','⚽'],['Basket','🏀'],['Voli','🏐'],['Renang','🏊'],['Bulu tangkis','🏸'],['Tenis meja','🏓']]},
+ {title:'Warna favorit',cat:'Warna',pool:[['Biru','🔵'],['Merah','🔴'],['Hijau','🟢'],['Kuning','🟡'],['Ungu','🟣'],['Oranye','🟠']]},
+ {title:'Cara berangkat sekolah',cat:'Transportasi',pool:[['Jalan kaki','🚶'],['Sepeda','🚲'],['Motor','🛵'],['Angkot','🚐'],['Mobil','🚗'],['Bus','🚌']]},
+ {title:'Makanan favorit',cat:'Makanan',pool:[['Nasi goreng','🍛'],['Mie ayam','🍜'],['Bakso','🥘'],['Sate','🍢'],['Pizza','🍕'],['Roti bakar','🍞']]},
+ {title:'Buah kesukaan',cat:'Jenis Buah',pool:[['Apel','🍎'],['Jeruk','🍊'],['Mangga','🥭'],['Pisang','🍌'],['Semangka','🍉'],['Anggur','🍇']]},
+ {title:'Ekskul yang diminati',cat:'Ekskul',pool:[['Pramuka','⛺'],['Basket','🏀'],['Musik','🎸'],['Robotik','🤖'],['Seni lukis','🎨'],['Futsal','⚽']]}];
+function randFreq(){for(;;){const f=[2,2,2,2];for(let k=0;k<12;k++)f[Math.floor(Math.random()*4)]++;const mx=Math.max(...f),mn=Math.min(...f);if(f.filter(x=>x===mx).length===1&&f.filter(x=>x===mn).length===1&&mx<=9)return f}}
+function randDS(){const th=rnd(THEMES),f=randFreq();const ds=mkDS({title:th.title,cat:th.cat,items:shuf(th.pool).slice(0,4).map((p,i)=>[p[0],p[1],f[i]])});ds.raw=makeRaw(ds,1+Math.floor(Math.random()*999));return ds}
+
+/* ---------- characters (inline SVG) ---------- */
+const SK='#ffd9b3';
+function face(m,cx,cy,sc){sc=sc||1;const eye=x=>m==='wow'?`<circle cx="${x}" cy="${cy}" r="${5*sc}" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="${x}" cy="${cy}" r="${2.6*sc}" fill="${INK}"/>`:`<circle cx="${x}" cy="${cy}" r="${3.6*sc}" fill="${INK}"/><circle cx="${x+1.2}" cy="${cy-1.2}" r="${1.1*sc}" fill="#fff"/>`;const mx=cx,my=cy+12*sc;const M={happy:`<path d="M${mx-8*sc} ${my}q${8*sc} ${10*sc} ${16*sc} 0z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,wow:`<ellipse cx="${mx}" cy="${my+3}" rx="${5*sc}" ry="${6.5*sc}" fill="#7a2434" stroke="${INK}" stroke-width="2"/>`,think:`<path d="M${mx-7*sc} ${my+3}h${14*sc}" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`,sad:`<path d="M${mx-8*sc} ${my+8}q${8*sc} ${-9*sc} ${16*sc} 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`};return `<g>${eye(cx-10*sc)}${eye(cx+10*sc)}<circle cx="${cx-17*sc}" cy="${cy+7*sc}" r="${4*sc}" fill="#ff7f93" opacity=".5"/><circle cx="${cx+17*sc}" cy="${cy+7*sc}" r="${4*sc}" fill="#ff7f93" opacity=".5"/>${M[m]||M.happy}</g>`}
+const SH='<ellipse cx="60" cy="130" rx="32" ry="5" fill="rgba(0,0,0,.14)"/>';
+const CH={
+ dito:m=>`<svg class="char" viewBox="0 0 120 135" role="img" aria-label="Dito si Detektif">${SH}<rect x="34" y="84" width="52" height="42" rx="14" fill="#d9993f" stroke="${INK}" stroke-width="3"/><path d="M60 84v42" stroke="${INK}" stroke-width="2.5"/><circle cx="52" cy="98" r="2.6" fill="${INK}"/><circle cx="52" cy="111" r="2.6" fill="${INK}"/><circle cx="60" cy="58" r="30" fill="${SK}" stroke="${INK}" stroke-width="3"/>${face(m,60,62)}<path d="M29 46Q60 2 91 46Z" fill="#8a5a2b" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="22" y="43" width="76" height="9" rx="4.5" fill="#6f4520" stroke="${INK}" stroke-width="3"/><circle cx="97" cy="102" r="13" fill="rgba(180,230,255,.7)" stroke="${INK}" stroke-width="4"/><path d="M106 112l10 12" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></svg>`,
+ tabeli:m=>{const g='#5dffb0';const mo={happy:`<path d="M48 58q12 10 24 0" stroke="${g}" stroke-width="4" fill="none" stroke-linecap="round"/>`,wow:`<ellipse cx="60" cy="60" rx="6" ry="7" fill="${g}"/>`,think:`<path d="M50 60h20" stroke="${g}" stroke-width="4" stroke-linecap="round"/>`,sad:`<path d="M48 64q12-10 24 0" stroke="${g}" stroke-width="4" fill="none" stroke-linecap="round"/>`}[m]||'';return `<svg class="char" viewBox="0 0 120 135" role="img" aria-label="Tabeli si Robot">${SH}<rect x="30" y="82" width="60" height="42" rx="10" fill="#9fb4d6" stroke="${INK}" stroke-width="3"/><rect x="40" y="91" width="40" height="24" rx="4" fill="#eaf3ff" stroke="${INK}" stroke-width="2.5"/><path d="M40 103h40M60 91v24" stroke="${INK}" stroke-width="2.5"/><rect x="24" y="26" width="72" height="52" rx="16" fill="#c9d8f0" stroke="${INK}" stroke-width="3"/><path d="M60 26V14" stroke="${INK}" stroke-width="3"/><circle cx="60" cy="11" r="6" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><rect x="31" y="35" width="58" height="36" rx="10" fill="${INK}"/><rect x="42" y="42" width="9" height="${m==='wow'?12:8}" rx="3" fill="${g}"/><rect x="69" y="42" width="9" height="${m==='wow'?12:8}" rx="3" fill="${g}"/>${mo}<path d="M24 90h-9v14M96 90h9v14" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`},
+ bimo:m=>`<svg class="char" viewBox="0 0 120 135" role="img" aria-label="Bimo si Batang">${SH}<path d="M16 28h8M16 50h8M16 72h8M16 94h8M16 116h8" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><rect x="30" y="14" width="60" height="112" rx="14" fill="#ff8a3d" stroke="${INK}" stroke-width="3"/><rect x="38" y="22" width="44" height="10" rx="5" fill="#ffb47a"/>${face(m,60,60)}<rect x="40" y="88" width="40" height="8" rx="4" fill="#ffb47a"/><rect x="40" y="102" width="40" height="8" rx="4" fill="#ffb47a"/><path d="M98 126v-24M108 126v-40" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></svg>`,
+ piko:m=>`<svg class="char" viewBox="0 0 120 135" role="img" aria-label="Piko si Lingkaran">${SH}<circle cx="60" cy="72" r="50" fill="#8b5cf6" stroke="${INK}" stroke-width="3"/><path d="M60 72V22A50 50 0 0 1 110 72Z" fill="#ffd23f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${face(m,50,80)}</svg>`};
+const NAMES={dito:'Dito si Detektif',tabeli:'Tabeli si Robot',bimo:'Bimo si Batang',piko:'Piko si Lingkaran'};
+const hero=(who,text,mood)=>`<div class="hero"><div class="cwrap" data-who="${who}">${CH[who](mood||'happy')}</div><div class="bubble"><b class="who">${NAMES[who]}</b><p>${text}</p></div></div>`;
+function mood(root,who,m,ms){const w=$('.cwrap',root);if(!w)return;w.innerHTML=CH[who](m);if(ms)setTimeout(()=>{const w2=$('.cwrap',root);if(w2)w2.innerHTML=CH[who]('happy')},ms)}
+const SKINS=['#ffd9b3','#f1c27d','#e0ac69','#c68642','#8d5524'],HAIR=['#2b1b12','#4a2c17','#1d2a4d','#7a3b12','#111111'],SHIRT=['#ff6b6b','#4db8f5','#34c27a','#ffb02e','#8b5cf6'];
+const kidSVG=i=>`<svg viewBox="0 0 60 64" class="kidsvg" aria-hidden="true"><rect x="10" y="42" width="40" height="20" rx="10" fill="${SHIRT[(i*2)%5]}" stroke="${INK}" stroke-width="2.5"/><circle cx="30" cy="27" r="17" fill="${SKINS[i%5]}" stroke="${INK}" stroke-width="2.5"/><path d="M13 25q2-17 17-17t17 17q-8-7-17-7t-17 7z" fill="${HAIR[(i*3+1)%5]}" stroke="${INK}" stroke-width="2"/><circle cx="24" cy="29" r="2.2" fill="${INK}"/><circle cx="36" cy="29" r="2.2" fill="${INK}"/><path d="M25 35q5 5 10 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/></svg>`;
+const KIDS=['Ani','Budi','Citra','Dewi','Eko','Fajar','Gita','Hana','Indra','Joko','Kirana','Lutfi','Maya','Nanda','Oki','Putri','Rani','Satria','Tia','Umar'];
+
+/* ---------- charts ---------- */
+function scaleFor(max){const step=max<=8?1:2;return{step,top:Math.ceil((max+1)/step)*step}}
+function barSVG(ds,o){o=o||{};const W=520,HH=336,L0=58,R0=500,T0=26,B0=262,{step,top}=scaleFor(ds.max),n=ds.items.length,band=(R0-L0)/n,bw=Math.min(72,band*.62),y=v=>B0-(B0-T0)*v/top;let s='';
+ for(let v=0;v<=top;v+=step)s+=`<line class="grid" x1="${L0}" x2="${R0}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${L0-10}" y="${y(v)+5}" text-anchor="end">${v}</text>`;
+ ds.items.forEach((it,i)=>{const cx=L0+band*(i+.5),sh=o.shown?o.shown(i):true;
+  s+=`<text class="cat" x="${cx}" y="${B0+22}" text-anchor="middle">${esc(it.name)}</text><text class="catE" x="${cx}" y="${B0+44}" text-anchor="middle">${it.e}</text>`;
+  if(sh)s+=`<g class="bargrp ${o.hl&&o.hl[i]?o.hl[i]:''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(it.name)}: ${it.f}"><rect class="bar${o.grow===i?' grow':''}" x="${cx-bw/2}" y="${y(it.f)}" width="${bw}" height="${B0-y(it.f)}" rx="6" fill="${it.c}" stroke="${INK}" stroke-width="2.5"/>${o.noVal?'':`<text class="val" x="${cx}" y="${y(it.f)-8}" text-anchor="middle">${it.f}</text>`}</g>`;
+  else if(o.preview&&o.preview.i===i&&o.preview.v>0)s+=`<rect class="ghost" x="${cx-bw/2}" y="${y(o.preview.v)}" width="${bw}" height="${B0-y(o.preview.v)}" rx="6"/>`;
+  if(o.guide===i&&sh)s+=`<line class="guide" x1="${L0}" x2="${cx-bw/2}" y1="${y(it.f)}" y2="${y(it.f)}"/><circle cx="${L0}" cy="${y(it.f)}" r="6" fill="#d9560f"/>`});
+ s+=`<path class="axis ${o.hlAxis==='v'?'hlv':''}" d="M${L0} ${T0-10}V${B0}"/><path class="axis ${o.hlAxis==='h'?'hlh':''}" d="M${L0} ${B0}H${R0+10}"/><text class="atitle" transform="rotate(-90)" x="${-(T0+B0)/2}" y="14" text-anchor="middle">Frekuensi (${ds.unit})</text><text class="atitle" x="${(L0+R0)/2}" y="${HH-4}" text-anchor="middle">${esc(ds.cat)}</text>`;
+ return `<svg class="chart" data-ds="${ds.id}" viewBox="0 0 ${W} ${HH}" role="img" aria-label="Diagram batang ${esc(ds.title)}">${s}</svg>`}
+const PT=(cx,cy,r,a)=>{const t=(a-90)*Math.PI/180;return[cx+r*Math.cos(t),cy+r*Math.sin(t)]};
+function slicePath(a0,a1){const cx=170,cy=165,r=120;if(a1-a0>=359.99)return `M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;const[x0,y0]=PT(cx,cy,r,a0),[x1,y1]=PT(cx,cy,r,a1);return `M${cx} ${cy}L${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z`}
+function pieSVG(ds,o){o=o||{};let a=0,s='';ds.items.forEach((it,i)=>{const a0=a,a1=a+it.ang;a=a1;if(o.shown&&!o.shown(i))return;const[lx,ly]=PT(170,165,77,(a0+a1)/2),gr=o.grow===i;s+=`<g class="slice ${o.hl&&o.hl[i]?'sel':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(it.name)}"><path class="sl${gr?' sweep':''}" d="${gr?'':slicePath(a0,a1)}" data-a0="${a0}" data-a1="${a1}" fill="${it.c}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><text class="plabel${gr?' late':''}" x="${lx}" y="${ly+7}" text-anchor="middle">${o.pct?fmt(it.pct)+'%':it.e}</text></g>`});
+ return `<svg class="chart" data-ds="${ds.id}" data-basic="${o.basic?1:0}" viewBox="0 0 340 330" style="max-width:400px" role="img" aria-label="Diagram lingkaran ${esc(ds.title)}"><circle cx="170" cy="165" r="123" fill="#f3f8ff" stroke="#b8cde8" stroke-width="3" stroke-dasharray="7 7"/>${s}</svg>`}
+function sweeps(root){$$('.sl.sweep',root).forEach(p=>{const a0=+p.dataset.a0,a1=+p.dataset.a1,t0=performance.now(),D=reduced?1:800;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);p.setAttribute('d',slicePath(a0,a0+Math.max(.5,(a1-a0)*e)));if(k<1)requestAnimationFrame(step);else{const l=p.parentNode.querySelector('.plabel');if(l)l.classList.remove('late')}};requestAnimationFrame(step)})}
+const legend=ds=>`<div class="legend">${ds.items.map(i=>`<span><i style="background:${i.c}"></i>${i.e} ${esc(i.name)}</span>`).join('')}</div>`;
+const barBlock=(ds,o)=>`<div class="chartwrap">${barSVG(ds,o)}<p class="tip">Klik batang untuk melihat jumlah datanya.</p></div>`;
+const pieBlock=(ds,o)=>`<div class="chartwrap">${pieSVG(ds,o)}<p class="tip">Klik bagian lingkaran untuk melihat informasinya.</p>${legend(ds)}</div>`;
+function tableHTML(ds,o){o=o||{};const len=ds.items.length;const row=(it,i)=>{let v=it.f;if(o.hide===i)v='<span class="qm">?</span>';else if(o.upto!=null&&i>=o.upto)v='';return `<tr><td><span class="sw" style="background:${it.c}"></span>${it.e} ${esc(it.name)}</td><td class="num">${v}</td></tr>`};let tot=ds.n;if(o.hideTotal)tot='<span class="qm">?</span>';else if(o.upto!=null&&o.upto<=len)tot='';return `<table class="tbl"><thead><tr><th>${esc(ds.cat)}</th><th class="num">Frekuensi</th></tr></thead><tbody>${ds.items.map(row).join('')}<tr class="sum"><td>Jumlah</td><td class="num">${tot}</td></tr></tbody></table>`}
+const rawChips=(ds,hl)=>ds.raw.map(r=>{const it=ds.items.find(x=>x.name===r);return `<span class="rc ${hl===r?'hl':''}" data-n="${esc(r)}">${it.e}<small>${esc(r)}</small></span>`}).join('');
+document.addEventListener('click',e=>{const g=e.target.closest('.bargrp,.slice');if(!g)return;const svg=g.closest('svg'),ds=DSR[svg.dataset.ds],it=ds.items[+g.dataset.i],wrap=g.closest('.chartwrap'),tip=wrap&&$('.tip',wrap);if(!tip)return;let t=`${it.e} ${it.name}: ${it.f} ${ds.unit}`;if(g.classList.contains('slice')&&svg.dataset.basic!=='1')t+=` • ${fmt(it.pct)}% • ${fmt(it.ang)}°`;tip.textContent=t;tip.classList.remove('flash');void tip.offsetWidth;tip.classList.add('flash');$$('.bargrp.sel,.slice.sel',wrap).forEach(x=>x.classList.remove('sel'));g.classList.add('sel');sfx('tick')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest&&e.target.closest('.bargrp,.slice');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
+
+/* ---------- reusable lesson blocks ---------- */
+function walk(box,who,cards,onEnd,last){let i=0;const r=()=>{const c=cards[i];box.innerHTML=hero(who,c.say,c.mood)+`<div class="lesson"><h3>${c.h}</h3><div>${typeof c.html==='function'?c.html():c.html}</div></div><div class="dots">${cards.map((_,k)=>`<i class="${k===i?'on':k<i?'seen':''}"></i>`).join('')}</div><div class="row between"><button class="btn ghost" id="wp" ${i?'':'disabled'}>◀ Sebelumnya</button><button class="btn warm" id="wn">${i<cards.length-1?'Berikutnya ▶':(last||'Aku paham!')}</button></div>`;sweeps(box);$('#wp',box).onclick=()=>{i--;r()};$('#wn',box).onclick=()=>{if(i<cards.length-1){i++;r()}else onEnd()};if(c.after)c.after(box)};r()}
+function dialog(box,who,lines,onEnd){let i=0;const r=()=>{box.innerHTML=hero(who,lines[i],i===lines.length-1?'happy':'wow')+`<div class="row end"><button class="btn warm" id="dl">${i<lines.length-1?'Lanjut ▶':'Siap, ayo mulai!'}</button></div>`;$('#dl',box).onclick=()=>{if(i<lines.length-1){i++;r()}else onEnd()}};r()}
+
+/* drag/tap assignment */
+function assign(box,cfg){let sel=null,wrongs=0,left=cfg.items.length;const placed=cfg.bins.map(()=>0);
+ box.innerHTML=`<div class="assign"><div class="pool">${cfg.items.map((it,i)=>`<button class="dcard" draggable="true" data-i="${i}">${it.e?it.e+' ':''}${esc(it.t)}</button>`).join('')}</div><div class="bins">${cfg.bins.map(b=>`<div class="bin" data-b="${b.id}" tabindex="0" role="button" aria-label="Kotak ${esc(b.label)}"><h5>${b.e||''} ${esc(b.label)}</h5><span class="cnt">0</span><div class="binbox"></div></div>`).join('')}</div></div><p class="msg" id="amsg">Seret kartu ke kotak yang benar, atau ketuk kartu lalu ketuk kotaknya.</p>`;
+ const pool=$('.pool',box),msg=$('#amsg',box);
+ function place(i,bin){const it=cfg.items[i],card=$(`.dcard[data-i="${i}"]`,box);if(!card)return;if(it.bin===bin.dataset.b){card.remove();const bi=cfg.bins.findIndex(b=>b.id===it.bin);placed[bi]++;$('.cnt',bin).textContent=placed[bi];$('.binbox',bin).insertAdjacentHTML('beforeend',`<span class="mini">${cfg.mini?cfg.mini(it,i):(it.e||'•')}</span>`);sel=null;left--;sfx('tick');msg.className='msg good';msg.textContent='Tepat!';cfg.onMood&&cfg.onMood('happy');if(!left){sfx('ok');cfg.onDone(wrongs)}}else{wrongs++;wrongHit();sfx('bad');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');msg.className='msg bad';msg.textContent=cfg.hint(it,bin.dataset.b);cfg.onMood&&cfg.onMood('sad')}}
+ pool.addEventListener('click',e=>{const c=e.target.closest('.dcard');if(!c)return;$$('.dcard.sel',pool).forEach(x=>x.classList.remove('sel'));sel=+c.dataset.i;c.classList.add('sel')});
+ pool.addEventListener('dragstart',e=>{const c=e.target.closest('.dcard');if(!c)return;sel=+c.dataset.i;e.dataTransfer.setData('text/plain',String(sel));e.dataTransfer.effectAllowed='move'});
+ $$('.bin',box).forEach(bin=>{bin.addEventListener('dragover',e=>{e.preventDefault();bin.classList.add('over')});bin.addEventListener('dragleave',()=>bin.classList.remove('over'));bin.addEventListener('drop',e=>{e.preventDefault();bin.classList.remove('over');const i=parseInt(e.dataTransfer.getData('text/plain'),10);if(!isNaN(i))place(i,bin)});bin.addEventListener('click',()=>{if(sel!=null)place(sel,bin);else{msg.className='msg';msg.textContent='Pilih sebuah kartu dulu, lalu ketuk kotak ini.'}});bin.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sel!=null){e.preventDefault();place(sel,bin)}})})}
+
+/* fill-in frequency table */
+function tableFill(box,ds,onDone,showRaw){let wrongs=0;const tries={};
+ box.innerHTML=(showRaw?`<div class="sx" id="rawbox" style="margin-bottom:10px">${rawChips(ds)}</div><p class="note" style="margin-bottom:8px">Ketuk nama pada tabel untuk menyorot kartunya.</p>`:'')+`<table class="tbl"><thead><tr><th>${esc(ds.cat)}</th><th class="num">Frekuensi</th></tr></thead><tbody>${ds.items.map((it,i)=>`<tr data-k="${i}"><td class="lbl" data-n="${esc(it.name)}"><span class="sw" style="background:${it.c}"></span>${it.e} ${esc(it.name)}</td><td class="num"><input inputmode="numeric" aria-label="Frekuensi ${esc(it.name)}" data-k="${i}"></td></tr>`).join('')}<tr class="sum" data-k="t"><td>Jumlah</td><td class="num"><input inputmode="numeric" aria-label="Jumlah seluruh data" data-k="t"></td></tr></tbody></table><div class="row" style="margin-top:10px"><button class="btn go" id="chk">Periksa tabel</button></div><p class="msg" id="tmsg">Hitung kartu setiap kategori, lalu isi tabelnya.</p>`;
+ const msg=$('#tmsg',box);
+ box.addEventListener('click',e=>{const l=e.target.closest('.lbl');if(!l||!showRaw)return;$$('.rc',box).forEach(c=>c.classList.toggle('hl',c.dataset.n===l.dataset.n))});
+ $('#chk',box).onclick=()=>{let bad=[],all=true;$$('input',box).forEach(inp=>{const k=inp.dataset.k,want=k==='t'?ds.n:ds.items[+k].f,v=num(inp.value),ok=v===want;inp.classList.toggle('ok',ok);inp.classList.toggle('bad',!ok);inp.closest('tr').classList.toggle('ok',ok);inp.closest('tr').classList.toggle('bad',!ok);if(!ok){all=false;tries[k]=(tries[k]||0)+1;bad.push(k)}});
+  if(all){sfx('ok');msg.className='msg good';msg.textContent='Tabel lengkap dan benar! Jumlahnya cocok dengan banyak kartu.';$$('input',box).forEach(i=>i.disabled=true);$('#chk',box).disabled=true;onDone(wrongs)}
+  else{wrongs++;wrongHit();sfx('bad');const k=bad[0];msg.className='msg bad';if(k==='t')msg.textContent=tries.t>1?`Jumlah = semua frekuensi dijumlahkan. Hasilnya ${ds.n}.`:'Jumlah adalah hasil penjumlahan semua frekuensi.';else{const it=ds.items[+k];msg.textContent=tries[k]>1?`Ada ${it.f} kartu ${it.name}. Isi ${it.f} pada barisnya.`:`Hampir! Hitung ulang kartu ${it.name} satu per satu.`}}}}
+
+/* bar-chart builder */
+function barBuild(box,ds,onDone){const placed=new Set(),tries={};let wrongs=0;const {top}=scaleFor(ds.max);
+ box.innerHTML=`<div class="split"><div><div id="cv">${barBlock(ds,{shown:()=>false})}</div></div><div class="ctrl"><h4>Tabel data</h4>${tableHTML(ds)}<h4>Atur tinggi batang</h4>${ds.items.map((it,i)=>`<div class="brow" data-i="${i}"><span>${it.e} ${esc(it.name)}</span><input type="range" min="0" max="${top}" step="1" value="0" aria-label="Tinggi batang ${esc(it.name)}"><output>0</output><button class="btn sm go" data-set="${i}">Pasang</button></div>`).join('')}</div></div><p class="msg" id="bmsg">Geser pengatur sampai tinggi batang sama dengan frekuensi pada tabel, lalu tekan Pasang.</p>`;
+ const cv=$('#cv',box),msg=$('#bmsg',box);
+ const draw=(o)=>{const keepTip=$('.tip',cv).textContent;cv.innerHTML=barBlock(ds,Object.assign({shown:i=>placed.has(i)},o||{}));$('.tip',cv).textContent=keepTip};
+ box.addEventListener('input',e=>{const r=e.target.closest('input[type=range]');if(!r)return;const row=r.closest('.brow'),i=+row.dataset.i;$('output',row).textContent=r.value;draw({preview:{i,v:+r.value}})});
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const i=+b.dataset.set,row=b.closest('.brow'),r=$('input',row),it=ds.items[i];if(+r.value===it.f){placed.add(i);row.classList.add('done');r.disabled=true;b.disabled=true;draw({grow:i});sfx('ok');gain(2,b);msg.className='msg good';msg.textContent=`Batang ${it.name} tumbuh sampai skala ${it.f}.`;if(placed.size===ds.items.length){msg.textContent='Diagram batang selesai! Klik batang untuk melihat datanya.';onDone(wrongs)}}else{wrongs++;tries[i]=(tries[i]||0)+1;wrongHit();sfx('bad');msg.className='msg bad';msg.textContent=tries[i]>1?`Frekuensi ${it.name} adalah ${it.f}. Geser batang sampai tepat di angka ${it.f}.`:`Lihat tabel: berapa frekuensi ${it.name}? Tinggi batang harus sama dengan angka itu.`}})}
+
+/* pie-chart builder */
+function pieBuild(box,ds,onDone){const placed=new Set(),tries={};let sel=0,wrongs=0;
+ const next=()=>{const k=ds.items.findIndex((_,i)=>!placed.has(i));return k<0?0:k};
+ function ui(grow){const it=ds.items[sel];box.innerHTML=`<div class="split"><div>${pieBlock(ds,{shown:i=>placed.has(i),grow,pct:true,basic:false})}</div><div class="ctrl"><h4>Tabel data (jumlah data = ${ds.n})</h4>${tableHTML(ds)}<h4>Pilih kategori</h4><div class="cats">${ds.items.map((x,i)=>`<button data-c="${i}" class="${placed.has(i)?'done':i===sel?'on':''}" ${placed.has(i)?'disabled':''}>${x.e} ${esc(x.name)}</button>`).join('')}</div>${placed.size<ds.items.length?`<div class="fld"><label for="pf">Frekuensi</label><input id="pf" inputmode="numeric"><label for="pp">Persentase (%)</label><input id="pp" inputmode="decimal"><label for="pa">Sudut (°)</label><input id="pa" inputmode="decimal"></div><div class="formula"><small>Rumus untuk ${esc(it.name)}</small>% = f ÷ ${ds.n} × 100%<br>° = f ÷ ${ds.n} × 360°</div><button class="btn go" id="pc">Hitung &amp; bentuk</button>`:`<div class="formula">Jumlah persentase = 100%<br>Jumlah sudut = 360°</div>`}</div></div><p class="msg" id="pmsg">${placed.size<ds.items.length?'Isi frekuensi, persentase, dan sudut. Setelah benar, lingkaran terbentuk.':'Diagram lingkaran selesai! Klik setiap bagian untuk melihat informasinya.'}</p>`;sweeps(box)}
+ ui();
+ box.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){sel=+c.dataset.c;ui();return}if(!e.target.closest('#pc'))return;const it=ds.items[sel],msg=$('#pmsg',box),f=$('#pf',box),p=$('#pp',box),a=$('#pa',box);const okf=num(f.value)===it.f,okp=Math.abs(num(p.value)-it.pct)<.06,oka=Math.abs(num(a.value)-it.ang)<.6;[[f,okf],[p,okp],[a,oka]].forEach(([x,ok])=>{x.classList.toggle('ok',ok);x.classList.toggle('bad',!ok)});
+  if(okf&&okp&&oka){placed.add(sel);gain(3,e.target);sfx('ok');const nx=next();const all=placed.size===ds.items.length;ui(sel);sel=nx;if(all){ $('#pmsg',box).className='msg good';onDone(wrongs)}else{const m=$('#pmsg',box);m.className='msg good';m.textContent=`${it.name} terbentuk: ${fmt(it.pct)}% dan ${fmt(it.ang)}°. Lanjut ke kategori berikutnya!`;$$('[data-c]',box).forEach(b=>b.classList.toggle('on',+b.dataset.c===sel&&!b.disabled))}}
+  else{wrongs++;tries[sel]=(tries[sel]||0)+1;wrongHit();sfx('bad');msg.className='msg bad';msg.textContent=!okf?`Lihat tabel: frekuensi ${it.name} = ?`:!okp?(tries[sel]>1?`Persentase = ${it.f} ÷ ${ds.n} × 100 = ${fmt(it.pct)}%.`:`Hitung ${it.f} ÷ ${ds.n}, lalu kalikan 100.`):(tries[sel]>1?`Sudut = ${it.f} ÷ ${ds.n} × 360 = ${fmt(it.ang)}°.`:`Hitung ${it.f} ÷ ${ds.n}, lalu kalikan 360.`)}})}
+
+/* quiz engine */
+const PRAISE=['Hebat! Kamu berhasil!','Wah, Detektif Data semakin pintar!','Jawabanmu tepat. Ayo lanjutkan petualangan!'];
+function quiz(box,qs,topic,onEnd){let i=0;const res={right:0,total:qs.length,miss:[]};
+ function ask(){const q=qs[i];let tries=0,fin=false;const tp=q.topic||topic;
+  box.innerHTML=`<div class="qhead"><span>Soal ${i+1} dari ${qs.length}</span><div class="bar-mini"><i style="width:${i/qs.length*100}%"></i></div></div>${q.viz?`<div class="qviz">${q.viz()}</div>`:''}<h3 class="qtext">${q.q}</h3><div id="qa"></div><div id="fb" class="fb" hidden aria-live="polite"></div>`;
+  const qa=$('#qa',box),fb=$('#fb',box);
+  const show=(cls,t,body,btn)=>{fb.hidden=false;fb.className='fb '+cls;fb.innerHTML=`<b class="t">${t}</b>${body}${btn?`<div class="row"><button class="btn warm" id="qn">${i<qs.length-1?'Soal berikutnya ▶':'Lihat hasil ▶'}</button></div>`:''}`;if(btn)$('#qn',box).onclick=()=>{i++;i>=qs.length?onEnd(res):ask()}};
+  const resolve=ok=>{fin=true;S.asked++;const first=ok&&tries===0;if(first){S.right++;res.right++}else res.miss.push({q:q.q,a:q.ansText,e:q.explain});const t=S.topic[tp]=S.topic[tp]||{r:0,a:0};t.a++;if(first)t.r++;save();hud()};
+  const good=()=>{resolve(true);sfx('ok');mood(document,'dito','wow',1200);gain(tries===0?10:5,fb);show('good',rnd(PRAISE),`<p>${q.explain}</p>`,true)};
+  const bad=()=>{tries++;wrongHit();sfx('bad');if(tries===1){show('bad','Belum tepat, coba lagi ya!',`<p>Petunjuk: ${q.hint}</p>`,false);return false}resolve(false);show('bad','Tidak apa-apa, kita bahas bersama.',`<p><b>Jawaban: ${q.ansText}</b></p><p>${q.explain}</p>`,true);return true};
+  if(q.type==='mc'){const order=shuf(q.opts.map((_,k)=>k));qa.className='opts';qa.innerHTML=order.map(k=>`<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('');q.ansText=q.opts[q.ans];qa.onclick=e=>{const b=e.target.closest('.opt');if(!b||fin||b.disabled)return;const k=+b.dataset.k;if(k===q.ans){b.classList.add('right');$$('.opt',qa).forEach(x=>x.disabled=true);good()}else{b.classList.add('wrong');b.disabled=true;if(bad()){$$('.opt',qa).forEach(x=>{x.disabled=true;if(+x.dataset.k===q.ans)x.classList.add('right')})}}}}
+  else if(q.type==='num'){q.ansText=q.ans+(q.unit?' '+q.unit:'');qa.innerHTML=`<div class="numin"><input id="ni" inputmode="decimal" aria-label="Jawaban" placeholder="Jawabanmu"><b>${q.unit||''}</b><button class="btn go" id="nb">Periksa</button></div>`;const chk=()=>{if(fin)return;const inp=$('#ni',box),v=num(inp.value);if(inp.value.trim()===''||isNaN(v)){inp.classList.add('bad');return}if(Math.abs(v-q.ans)<.051){inp.className='ok';inp.disabled=true;$('#nb',box).disabled=true;good()}else{inp.className='bad';if(bad()){inp.disabled=true;$('#nb',box).disabled=true}}};$('#nb',box).onclick=chk;$('#ni',box).onkeydown=e=>{if(e.key==='Enter')chk()};$('#ni',box).focus()}
+  else if(q.type==='assign'){q.ansText='lihat penjelasan';assign(qa,{items:q.items,bins:q.bins,hint:q.hint,mini:(it,k)=>k+1+'',onDone:w=>{tries=w;gain(w===0?10:5,fb);resolve(true);show('good',w===0?rnd(PRAISE):'Selesai! Kamu bisa memperbaikinya sendiri.',`<p>${q.explain}</p>`,true)}})}}
+ ask()}
+const WHYQ={mc:1};
+
+/* ---------- question banks ---------- */
+const Q_DATA=()=>[
+ {type:'mc',q:'Apa yang dimaksud dengan <b>data</b>?',opts:['Kumpulan fakta atau keterangan, seperti angka, nama, atau ciri','Gambar yang diberi warna','Rumus untuk menghitung luas','Cerita khayalan'],ans:0,hint:'Data berisi fakta yang dikumpulkan, misalnya jawaban teman-temanmu.',explain:'Data adalah kumpulan fakta atau keterangan, misalnya angka, nama, atau ciri.'},
+ {type:'mc',q:'Dito ingin tahu olahraga favorit siswa kelas 7. Cara memperoleh data yang paling tepat adalah …',opts:['Bertanya langsung atau membagikan angket kepada siswa','Menebak saja','Menunggu hujan turun','Menggambar peta sekolah'],ans:0,hint:'Pilih cara yang mendapatkan jawaban langsung dari siswa.',explain:'Wawancara atau angket mengambil data langsung dari sumbernya.'},
+ {type:'mc',q:'Pertanyaannya: <i>Alat transportasi apa yang kamu pakai ke sekolah?</i> Jawaban yang menjadi data untuk pertanyaan itu adalah …',opts:['Sepeda','Warna biru','Umur 12 tahun','Bermain basket'],ans:0,hint:'Cari jawaban yang menyebut alat transportasi.',explain:'Sepeda adalah alat transportasi, jadi cocok sebagai data untuk pertanyaan itu.'},
+ {type:'mc',q:'Mengapa kita perlu mengumpulkan data?',opts:['Agar keputusan didasarkan pada fakta, bukan tebakan','Agar pelajaran lebih lama','Supaya semua jawaban selalu sama','Agar tidak perlu bertanya'],ans:0,hint:'Pikirkan kantin yang ingin tahu menu favorit siswa.',explain:'Data membantu kita mengambil keputusan berdasarkan fakta.'},
+ {type:'mc',q:'Manakah yang termasuk <b>data kategori</b> (bukan angka hasil ukur)?',opts:['Jenis olahraga favorit','Tinggi badan 150 cm','Berat badan 40 kg','Suhu 30 °C'],ans:0,hint:'Data kategori berupa nama atau jenis.',explain:'Jenis olahraga berupa nama kategori. Tinggi, berat, dan suhu berupa angka ukuran.'},
+ {type:'mc',q:'Angket (kuesioner) digunakan untuk …',opts:['Mengumpulkan jawaban dari banyak orang','Menghitung luas lingkaran','Menggambar sumbu','Mengurutkan abjad'],ans:0,hint:'Angket berisi daftar pertanyaan untuk diisi orang.',explain:'Angket membantu mengumpulkan jawaban dari banyak orang sekaligus.'},
+ {type:'mc',q:'Hasil survei sebaiknya dicatat dalam …',opts:['Tabel agar mudah dibaca dan dihitung','Kepala saja','Gambar tanpa angka','Cerita panjang'],ans:0,hint:'Pilih cara yang rapi dan mudah dihitung.',explain:'Tabel membuat data rapi sehingga mudah dibaca dan dihitung.'},
+ {type:'num',q:'Di Alun-Alun, Dito mengumpulkan jawaban dari berapa siswa?',ans:20,unit:'siswa',hint:'Hitung semua kartu di buku catatan.',explain:'Ada 20 kartu data, jadi 20 siswa disurvei.'}];
+const Q1=()=>{const p=Q_DATA();return[p[0],p[1],p[2],p[3],p[7]]};
+const Q2=()=>[
+ {type:'num',q:'Pada data buah kesukaan 20 siswa, berapa kali <b>Mangga</b> muncul?',viz:()=>`<div class="sx">${rawChips(FRUIT)}</div>`,ans:5,unit:'kali',hint:'Hitung kartu bergambar mangga satu per satu.',explain:'Mangga muncul 5 kali, jadi frekuensinya 5.'},
+ {type:'num',q:'Lengkapi tabel. Berapa frekuensi <b>Pisang</b>? (Jumlah seluruh data = 20)',viz:()=>tableHTML(FRUIT,{hide:3}),ans:4,hint:'Jumlahkan frekuensi yang sudah ada, lalu kurangkan dari 20.',explain:'6 + 5 + 5 = 16, sehingga 20 − 16 = 4.'},
+ {type:'mc',q:'Frekuensi menunjukkan …',opts:['banyaknya kemunculan suatu data','nilai data yang terbesar','urutan data pertama','warna data'],ans:0,hint:'Kata frekuensi berkaitan dengan seberapa sering sesuatu muncul.',explain:'Frekuensi adalah banyaknya kemunculan suatu data.'},
+ {type:'num',q:'Data olahraga: Voli, Basket, Voli, Renang, Voli, Basket, Voli, Renang, Basket, Voli. Berapa frekuensi <b>Voli</b>?',ans:5,unit:'kali',hint:'Beri tanda pada setiap kata Voli, lalu hitung tandanya.',explain:'Voli ada pada urutan ke-1, 3, 5, 7, dan 10, jadi 5 kali.'},
+ {type:'num',q:'Berapa siswa yang menyukai <b>Jeruk atau Pisang</b>?',viz:()=>tableHTML(FRUIT),ans:9,unit:'siswa',hint:'Jumlahkan frekuensi Jeruk dan Pisang.',explain:'5 + 4 = 9 siswa.'}];
+const Q3=()=>{const v=()=>barBlock(FRUIT,{noVal:true});return[
+ {type:'mc',q:'Buah apa yang paling disukai?',viz:v,opts:['Apel','Jeruk','Mangga','Pisang'],ans:0,hint:'Cari batang yang paling tinggi.',explain:'Batang Apel paling tinggi (6), jadi Apel paling disukai.'},
+ {type:'mc',q:'Buah apa yang paling sedikit disukai?',viz:v,opts:['Apel','Jeruk','Mangga','Pisang'],ans:3,hint:'Cari batang yang paling pendek.',explain:'Batang Pisang paling pendek (4).'},
+ {type:'num',q:'Berapa selisih siswa yang menyukai apel dan pisang?',viz:v,ans:2,unit:'siswa',hint:'Kurangkan tinggi batang Apel dengan batang Pisang.',explain:'6 − 4 = 2 siswa.'},
+ {type:'num',q:'Berapa jumlah seluruh siswa yang disurvei?',viz:v,ans:20,unit:'siswa',hint:'Jumlahkan tinggi semua batang.',explain:'6 + 5 + 5 + 4 = 20 siswa.'},
+ {type:'mc',q:'Sumbu tegak (vertikal) pada diagram batang menunjukkan …',viz:v,opts:['frekuensi (banyak siswa)','nama buah','judul diagram','warna batang'],ans:0,hint:'Angka 0 sampai 7 ada di sumbu tegak.',explain:'Sumbu tegak berisi skala frekuensi. Sumbu mendatar berisi kategori.'}]};
+const Q4=()=>{const v=()=>pieBlock(FRUIT,{basic:true});return[
+ {type:'num',q:'Dari 20 siswa, 6 siswa suka Apel. Berapa persentase <b>Apel</b>?',viz:v,ans:30,unit:'%',hint:'Persentase = frekuensi ÷ jumlah data × 100%.',explain:'6 ÷ 20 × 100% = 30%.'},
+ {type:'num',q:'Berapa besar sudut bagian <b>Jeruk</b> (5 siswa)?',viz:v,ans:90,unit:'°',hint:'Sudut = frekuensi ÷ jumlah data × 360°.',explain:'5 ÷ 20 × 360° = 90°.'},
+ {type:'mc',q:'Bagian lingkaran yang paling besar adalah …',viz:v,opts:['Apel','Jeruk','Mangga','Pisang'],ans:0,hint:'Bagian terbesar mewakili frekuensi terbesar.',explain:'Apel punya frekuensi terbesar (6), jadi bagiannya paling besar.'},
+ {type:'num',q:'Berapa besar sudut bagian <b>Pisang</b> (4 siswa)?',viz:v,ans:72,unit:'°',hint:'4 ÷ 20 × 360.',explain:'4 ÷ 20 × 360° = 72°.'},
+ {type:'mc',q:'Jumlah seluruh sudut pada sebuah diagram lingkaran adalah …',opts:['180°','360°','100°','90°'],ans:1,hint:'Satu lingkaran penuh.',explain:'Satu lingkaran penuh besarnya 360°. Jumlah persentasenya 100%.'}]};
+const Q5=()=>[
+ {type:'mc',q:'Berdasarkan tabel pengunjung perpustakaan, pernyataan yang <b>benar</b> adalah …',viz:()=>tableHTML(LIB),opts:['Pengunjung terbanyak datang pada hari Jumat','Pengunjung paling sedikit datang pada hari Senin','Pengunjung hari Rabu lebih banyak daripada hari Senin','Jumlah pengunjung seluruhnya 40 orang'],ans:0,topic:'tabel',hint:'Periksa setiap pernyataan dengan melihat angka pada tabel.',explain:'Jumat = 14 adalah yang terbanyak. Paling sedikit hari Kamis (6), Rabu (10) kurang dari Senin (12), dan totalnya 50.'},
+ {type:'num',q:'Lengkapi tabel. Berapa frekuensi <b>Basket</b>? (Jumlah seluruh siswa = 30)',viz:()=>tableHTML(SPORT,{hide:1}),ans:10,unit:'siswa',topic:'tabel',hint:'Jumlahkan frekuensi yang diketahui, lalu kurangkan dari 30.',explain:'9 + 6 + 5 = 20, sehingga 30 − 20 = 10.'},
+ {type:'num',q:'Berapa selisih peminat Nasi goreng dan Sate?',viz:()=>barBlock(FOOD,{noVal:true}),ans:6,unit:'siswa',topic:'batang',hint:'Baca tinggi kedua batang pada skala, lalu kurangkan.',explain:'Nasi goreng 8 dan Sate 2, jadi 8 − 2 = 6.'},
+ {type:'mc',q:'Makanan dengan frekuensi terbanyak dan tersedikit berturut-turut adalah …',viz:()=>barBlock(FOOD,{noVal:true}),opts:['Nasi goreng dan Sate','Mie ayam dan Bakso','Sate dan Nasi goreng','Bakso dan Mie ayam'],ans:0,topic:'batang',hint:'Cari batang tertinggi dan batang terpendek.',explain:'Batang tertinggi Nasi goreng (8), terpendek Sate (2).'},
+ {type:'num',q:'Berapa jumlah pengunjung dari hari Senin sampai Rabu?',viz:()=>tableHTML(LIB),ans:30,unit:'orang',topic:'tabel',hint:'Jumlahkan Senin, Selasa, dan Rabu.',explain:'12 + 8 + 10 = 30 orang.'},
+ {type:'num',q:'Berapa persentase pengunjung hari Jumat dari seluruh pengunjung (50 orang)?',viz:()=>tableHTML(LIB),ans:28,unit:'%',topic:'lingkaran',hint:'14 ÷ 50 × 100%.',explain:'14 ÷ 50 × 100% = 28%.'},
+ {type:'num',q:'Data olahraga favorit 30 siswa. Berapa besar sudut <b>Sepak bola</b> (9 siswa) pada diagram lingkaran?',viz:()=>tableHTML(SPORT),ans:108,unit:'°',topic:'lingkaran',hint:'9 ÷ 30 × 360.',explain:'9 ÷ 30 × 360° = 108°.'},
+ {type:'assign',q:'Pasangkan setiap kebutuhan dengan bentuk penyajian data yang paling sesuai.',topic:'campuran',items:[{t:'Membandingkan banyak siswa tiap ekskul',bin:'bar'},{t:'Menunjukkan bagian tiap pengeluaran terhadap seluruh uang saku',bin:'pie'},{t:'Menyimpan hasil hitungan lengkap dengan angkanya',bin:'tab'},{t:'Membandingkan hasil panen tiga desa',bin:'bar'}],bins:[{id:'tab',label:'Tabel',e:'📋'},{id:'bar',label:'Diagram Batang',e:'📊'},{id:'pie',label:'Diagram Lingkaran',e:'🥧'}],hint:()=>'Ingat: batang untuk membandingkan, lingkaran untuk bagian terhadap keseluruhan, tabel untuk angka lengkap.',explain:'Batang cocok untuk membandingkan, lingkaran untuk bagian dari keseluruhan, tabel untuk menyimpan angka secara lengkap.'}];
+
+/* random question generators for free practice */
+function genTable(){const ds=randDS(),a=rnd(ds.items),b=rnd(ds.items.filter(x=>x!==a)),mx=ds.items.find(x=>x.f===ds.max),mn=ds.items.find(x=>x.f===ds.min),nm=ds.items.map(x=>x.name),v=()=>tableHTML(ds),T='tabel';
+ return[{topic:T,type:'num',viz:v,q:`Berapa frekuensi <b>${esc(a.name)}</b>?`,ans:a.f,unit:ds.unit,hint:`Cari baris ${esc(a.name)} pada tabel.`,explain:`Frekuensi ${esc(a.name)} adalah ${a.f}.`},
+ {topic:T,type:'num',viz:()=>tableHTML(ds,{hideTotal:true}),q:'Berapa jumlah seluruh data?',ans:ds.n,unit:ds.unit,hint:'Jumlahkan semua frekuensi.',explain:ds.items.map(x=>x.f).join(' + ')+' = '+ds.n+'.'},
+ {topic:T,type:'mc',viz:v,q:'Kategori mana yang frekuensinya paling banyak?',opts:nm,ans:ds.items.indexOf(mx),hint:'Cari angka frekuensi terbesar.',explain:`${esc(mx.name)} punya frekuensi terbesar (${mx.f}).`},
+ {topic:T,type:'mc',viz:v,q:'Kategori mana yang frekuensinya paling sedikit?',opts:nm,ans:ds.items.indexOf(mn),hint:'Cari angka frekuensi terkecil.',explain:`${esc(mn.name)} punya frekuensi terkecil (${mn.f}).`},
+ {topic:T,type:'num',viz:v,q:`Berapa jumlah peminat <b>${esc(a.name)}</b> dan <b>${esc(b.name)}</b> bersama-sama?`,ans:a.f+b.f,unit:ds.unit,hint:'Jumlahkan dua frekuensi itu.',explain:`${a.f} + ${b.f} = ${a.f+b.f}.`}]}
+function genBar(){const ds=randDS(),a=rnd(ds.items),mx=ds.items.find(x=>x.f===ds.max),mn=ds.items.find(x=>x.f===ds.min),nm=ds.items.map(x=>x.name),v=()=>barBlock(ds,{noVal:true}),T='batang';
+ return[{topic:T,type:'mc',viz:v,q:'Batang mana yang paling tinggi?',opts:nm,ans:ds.items.indexOf(mx),hint:'Bandingkan tinggi semua batang.',explain:`${esc(mx.name)} paling tinggi (${mx.f}).`},
+ {topic:T,type:'mc',viz:v,q:'Batang mana yang paling pendek?',opts:nm,ans:ds.items.indexOf(mn),hint:'Cari batang terpendek.',explain:`${esc(mn.name)} paling pendek (${mn.f}).`},
+ {topic:T,type:'num',viz:v,q:`Berapa frekuensi <b>${esc(a.name)}</b>?`,ans:a.f,unit:ds.unit,hint:'Baca tinggi batang pada skala sumbu tegak.',explain:`Batang ${esc(a.name)} mencapai skala ${a.f}.`},
+ {topic:T,type:'num',viz:v,q:`Berapa selisih batang tertinggi (${esc(mx.name)}) dan terendah (${esc(mn.name)})?`,ans:mx.f-mn.f,unit:ds.unit,hint:'Kurangkan frekuensi terbesar dengan yang terkecil.',explain:`${mx.f} − ${mn.f} = ${mx.f-mn.f}.`},
+ {topic:T,type:'num',viz:v,q:'Berapa jumlah seluruh data pada diagram?',ans:ds.n,unit:ds.unit,hint:'Jumlahkan tinggi semua batang.',explain:ds.items.map(x=>x.f).join(' + ')+' = '+ds.n+'.'}]}
+function genPie(){const ds=randDS(),a=rnd(ds.items),b=rnd(ds.items.filter(x=>x!==a)),mx=ds.items.find(x=>x.f===ds.max),mn=ds.items.find(x=>x.f===ds.min),nm=ds.items.map(x=>x.name),v=()=>pieBlock(ds,{basic:true}),T='lingkaran';
+ return[{topic:T,type:'mc',viz:v,q:'Bagian lingkaran mana yang paling besar?',opts:nm,ans:ds.items.indexOf(mx),hint:'Bagian terbesar mewakili frekuensi terbesar.',explain:`${esc(mx.name)} adalah bagian terbesar.`},
+ {topic:T,type:'num',q:`Dari ${ds.n} siswa, ${a.f} siswa memilih <b>${esc(a.name)}</b>. Berapa persentasenya?`,ans:a.pct,unit:'%',hint:'f ÷ jumlah data × 100%.',explain:`${a.f} ÷ ${ds.n} × 100% = ${fmt(a.pct)}%.`},
+ {topic:T,type:'num',q:`Dari ${ds.n} siswa, ${b.f} siswa memilih <b>${esc(b.name)}</b>. Berapa besar sudutnya?`,ans:b.ang,unit:'°',hint:'f ÷ jumlah data × 360°.',explain:`${b.f} ÷ ${ds.n} × 360° = ${fmt(b.ang)}°.`},
+ {topic:T,type:'mc',viz:v,q:'Bagian lingkaran mana yang paling kecil?',opts:nm,ans:ds.items.indexOf(mn),hint:'Bagian terkecil mewakili frekuensi terkecil.',explain:`${esc(mn.name)} adalah bagian terkecil.`},
+ {topic:T,type:'num',q:`Dari ${ds.n} siswa, ${mx.f} siswa memilih <b>${esc(mx.name)}</b>. Berapa besar sudutnya?`,ans:mx.ang,unit:'°',hint:'f ÷ jumlah data × 360°.',explain:`${mx.f} ÷ ${ds.n} × 360° = ${fmt(mx.ang)}°.`}]}
+function genQs(t){if(t==='data')return shuf(Q_DATA()).slice(0,5).map(q=>Object.assign(q,{topic:'data'}));if(t==='tabel')return genTable();if(t==='batang')return genBar();if(t==='lingkaran')return genPie();return shuf([...genTable().slice(0,2),...genBar().slice(0,2),...genPie().slice(0,1)])}
+
+/* ---------- navigation ---------- */
+const app=$('#app');let cur={fn:null},ret=null,L=null;
+function show(html,scene){document.body.dataset.scene=scene||0;app.classList.remove('in');app.innerHTML=html;void app.offsetWidth;app.classList.add('in');window.scrollTo(0,0);sweeps(app)}
+const util=fn=>{if(!ret)ret=cur.fn;fn()};
+const main=fn=>{ret=null;cur.fn=fn;fn()};
+function home(){const any=Object.keys(S.done).length>0;show(`<section class="home"><div><span class="kicker">Misi Menyelamatkan Kota Angka</span><h1>Petualangan Detektif Data</h1><p class="lead">Jadilah detektif muda! Kumpulkan data, susun tabel, bangun diagram batang, dan jelajahi diagram lingkaran bersama Dito dan kawan-kawan.</p><div class="row"><button class="btn go big" data-act="map">${any?'Lanjutkan Petualangan':'Mulai Petualangan'}</button><button class="btn ghost" data-act="notebook">Buku Catatan</button><button class="btn ghost" data-act="practice">Latihan Bebas</button></div></div><div class="cast">${['dito','tabeli','bimo','piko'].map(w=>`<div><div class="cwrap">${CH[w]('happy')}</div>${NAMES[w]}</div>`).join('')}</div></section>`,0)}
+const LVN={1:'Alun-Alun Kota Angka',2:'Laboratorium Data',3:'Kota Bangunan Data',4:'Taman Lingkaran Ajaib',5:'Istana Data'};
+function map(){const pos=[[14,64],[32,28],[50,66],[68,28],[86,64]],dn=[1,2,3,4,5].filter(n=>S.done[n]).length,nx=[1,2,3,4,5].find(n=>!S.done[n]);
+ show(`<section class="mapwrap">${hero('dito',nx?`Ayo ke <b>${LVN[nx]}</b>! Ketuk lokasi yang menyala untuk memulai misi.`:'Semua misi selesai! Lihat hasil petualanganmu atau ulangi level favoritmu.',nx?'happy':'wow')}<div class="map"><svg class="road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pos.map(p=>p.join(',')).join(' ')}"/><polyline class="dash" points="${pos.map(p=>p.join(',')).join(' ')}"/></svg>${pos.map((p,i)=>{const n=i+1,st=S.done[n]?'done':(n===1||S.done[n-1])?'open':'locked';return `<button class="node ${st}" style="left:${p[0]}%;top:${p[1]}%" data-act="lvl" data-n="${n}"><span class="nnum">${st==='locked'?'🔒':n}</span><b>${LVN[n]}</b><em>${S.done[n]?'★'.repeat(S.stars[n]||1):''}</em></button>`}).join('')}</div><div class="row end" style="margin-top:12px">${dn?'<button class="btn warm" data-act="results">Lihat Hasil Permainan</button>':''}</div></section>`,0)}
+
+const LV={
+1:{who:'dito',steps:[
+ {id:'cerita',t:'Cerita',run:b=>dialog(b,'dito',['Selamat datang, Detektif! Aku Dito. Kota Angka sedang kacau: tidak ada yang tahu buah apa yang paling disukai siswa, jadi kantin salah menyiapkan stok!','Tugas pertamamu: kumpulkan data dari teman-teman di Alun-Alun. Dengan data, kita bisa memecahkan masalah dengan fakta.'],()=>ready())},
+ {id:'belajar',t:'Belajar',run:b=>walk(b,'dito',[
+  {h:'Apa itu data?',say:'Data adalah kumpulan fakta atau keterangan, bisa berupa angka, nama, atau ciri.',html:`<div class="grid"><div class="tile a"><b>Buah kesukaan</b>Apel 🍎</div><div class="tile b"><b>Tinggi badan</b>150 cm</div><div class="tile c"><b>Warna favorit</b>Biru 🔵</div><div class="tile d"><b>Transportasi</b>Sepeda 🚲</div></div>`},
+  {h:'Jenis data sederhana',say:'Ada data yang berupa kategori, ada yang berupa angka.',html:`<div class="grid"><div class="tile a"><b>Data kategori</b>Berupa nama atau jenis: warna, buah, olahraga.</div><div class="tile b"><b>Data bilangan</b>Berupa angka hasil menghitung atau mengukur: tinggi, berat, jumlah.</div></div>`},
+  {h:'Mengapa perlu data?',say:'Supaya keputusan kita berdasarkan fakta, bukan tebakan.',html:`<div class="grid"><div class="tile d"><b>Tebakan</b>“Mungkin semua anak suka bakso.” Bisa salah dan stok kantin terbuang.</div><div class="tile b"><b>Dengan data</b>Kantin bertanya ke siswa, lalu menyiapkan menu sesuai hasilnya.</div></div>`},
+  {h:'Cara memperoleh data',say:'Ada beberapa cara. Pilih yang sesuai dengan kebutuhanmu.',html:`<div class="grid"><div class="tile a"><b>Wawancara</b>Bertanya langsung kepada orang.</div><div class="tile b"><b>Angket</b>Daftar pertanyaan yang diisi banyak orang.</div><div class="tile c"><b>Pengamatan</b>Melihat dan mencatat kejadian.</div><div class="tile d"><b>Pengukuran</b>Mengukur tinggi, berat, atau waktu.</div></div>`},
+  {h:'Manfaat data sehari-hari',say:'Data ada di sekitarmu, lho!',html:`<div class="grid"><div class="tile a"><b>Kantin</b>Menyiapkan menu favorit.</div><div class="tile b"><b>Sekolah</b>Menentukan ekskul yang diminati.</div><div class="tile c"><b>Toko</b>Mengatur stok barang.</div><div class="tile d"><b>Kota</b>Merencanakan rute bus.</div></div>`}],()=>ready(true))},
+ {id:'contoh',t:'Contoh',run:b=>walk(b,'dito',[
+  {h:'1. Tulis pertanyaan yang jelas',say:'Mulailah dari pertanyaan yang ingin kamu jawab.',html:`<div class="formula">“Buah apa yang kamu sukai?”</div>`},
+  {h:'2. Tanya beberapa teman',say:'Catat jawaban setiap teman dengan rapi.',html:`<div class="grid"><div class="tile a"><b>Ani</b>Apel 🍎</div><div class="tile b"><b>Budi</b>Jeruk 🍊</div><div class="tile c"><b>Citra</b>Mangga 🥭</div></div>`},
+  {h:'3. Kumpulkan semua jawaban',say:'Setelah bertanya ke 20 teman, terkumpul 20 kartu data!',html:`<div class="sx">${rawChips(FRUIT)}</div>`},
+  {h:'4. Data mentah belum rapi',say:'Kartu-kartu ini masih acak. Di level berikutnya kita susun menjadi tabel. Sekarang giliranmu mengumpulkan!',html:`<div class="formula">20 kartu acak → ? <small>Tabel frekuensi menunggu di Laboratorium Data</small></div>`}],()=>ready(true),'Mulai berlatih')},
+ {id:'latih',t:'Berlatih',run:b=>{b.innerHTML=hero('dito','Tanyakan ke setiap teman: <b>“Buah apa yang kamu sukai?”</b> Ketuk temanmu satu per satu!','happy')+`<div class="collect"><div class="crowd">${FRUIT_RAW.map((f,i)=>`<button class="kid" data-i="${i}" aria-label="Tanya ${KIDS[i]}">${kidSVG(i)}<span>${KIDS[i]}</span></button>`).join('')}</div><aside class="dock"><h4>Buku Catatan Dito <span id="cnt">0/20</span></h4><div class="dockcards" id="dock"></div></aside></div><p class="msg" id="cmsg">Ketuk salah satu teman.</p>`;let got=0;$('.crowd',b).onclick=e=>{const k=e.target.closest('.kid');if(!k||k.classList.contains('got'))return;const i=+k.dataset.i,f=FRUIT_RAW[i],it=FRUIT.items.find(x=>x.name===f);k.classList.add('got');$('#cmsg',b).className='msg good';$('#cmsg',b).innerHTML=`<b>${KIDS[i]}:</b> “Aku suka ${f} ${it.e}!”`;sfx('tick');fly(k,$('#dock',b),it.e+' '+f,()=>{$('#dock',b).insertAdjacentHTML('beforeend',`<span class="dc" title="${esc(KIDS[i])}: ${esc(f)}">${it.e}</span>`);got++;$('#cnt',b).textContent=got+'/20';if(got===20){sfx('win');gain(10,$('#cnt',b));mood(b,'dito','wow',2500);$('#cmsg',b).textContent='Hebat! 20 data terkumpul. Kita siap ke Laboratorium Data!';ready(true)}})}}},
+ {id:'tantangan',t:'Tantangan',run:b=>quiz(b,Q1(),'data',r=>{L.res=r;ready(true);next()})},
+ {id:'evaluasi',t:'Evaluasi',run:b=>evalStep(b)}]},
+2:{who:'tabeli',steps:[
+ {id:'cerita',t:'Cerita',run:b=>dialog(b,'tabeli',['Bip bip! Halo, Detektif! Aku Tabeli si Robot. Data buah di Laboratorium berantakan. Kartunya bercampur semua!','Tolong kelompokkan kartu ke kotak yang benar, lalu hitung banyaknya.','Banyaknya kemunculan sebuah data disebut frekuensi. Ayo kita susun jadi tabel!'],()=>ready())},
+ {id:'belajar',t:'Belajar',run:b=>walk(b,'tabeli',[
+  {h:'Mengelompokkan data',say:'Data yang sama dikelompokkan dalam satu kategori.',html:`<div class="sx">${rawChips(FRUIT)}</div><div class="formula">20 kartu acak → 4 kelompok buah</div>`},
+  {h:'Apa itu frekuensi?',say:'Frekuensi adalah banyaknya kemunculan suatu data.',html:`<div class="formula">Kartu Apel muncul 6 kali → frekuensi Apel = 6</div><p class="note">Cara mudah menghitung: beri tanda turus. Satu garis untuk setiap kartu, setiap lima garis dicoret miring.</p>`},
+  {h:'Tabel frekuensi',say:'Tabel frekuensi memuat kategori, frekuensi, dan jumlah seluruh data.',html:tableHTML(FRUIT)+`<p class="note" style="margin-top:8px">Jumlah semua frekuensi harus sama dengan banyak data, yaitu 20.</p>`}],()=>ready(true))},
+ {id:'contoh',t:'Contoh',run:b=>{const cards=FRUIT.items.map((it,i)=>({h:`Hitung ${it.name}`,say:`Sorot kartu ${it.name}, hitung satu per satu, lalu isi tabelnya.`,html:()=>`<div class="sx">${rawChips(FRUIT,it.name)}</div><div style="margin-top:10px">${tableHTML(FRUIT,{upto:i+1})}</div>`}));cards.push({h:'Jumlahkan semua',say:'Terakhir, jumlahkan semua frekuensi. Hasilnya harus 20, sama dengan banyak kartu.',html:()=>tableHTML(FRUIT,{upto:5})});walk(b,'tabeli',cards,()=>ready(true),'Mulai berlatih')}},
+ {id:'latih',t:'Berlatih',run:b=>{b.innerHTML=`<div id="th"></div><div id="tw"></div>`;const th=$('#th',b),tw=$('#tw',b);th.innerHTML=hero('tabeli','Seret kartu ke kotak buah yang benar, atau ketuk kartu lalu ketuk kotaknya.','happy');const items=shuf(FRUIT_RAW.map(f=>({t:f,e:FRUIT.items.find(x=>x.name===f).e,bin:f})));assign(tw,{items,bins:FRUIT.items.map(i=>({id:i.name,label:i.name,e:i.e})),hint:(it,bn)=>`Kartu ini bertuliskan ${it.t}. Cocokkan tulisannya dengan nama kotak.`,onMood:m=>mood(th,'tabeli',m,m==='sad'?1400:1000),onDone:()=>{sfx('win');th.innerHTML=hero('tabeli','Semua kartu rapi! Sekarang masukkan hasil hitungannya ke tabel frekuensi.','wow');gain(10,th);tw.innerHTML='';tableFill(tw,FRUIT,()=>{mood(th,'tabeli','wow',2500);gain(10,tw);ready(true)},true)}})}},
+ {id:'tantangan',t:'Tantangan',run:b=>quiz(b,Q2(),'tabel',r=>{L.res=r;ready(true);next()})},
+ {id:'evaluasi',t:'Evaluasi',run:b=>evalStep(b)}]},
+3:{who:'bimo',steps:[
+ {id:'cerita',t:'Cerita',run:b=>dialog(b,'bimo',['Halo, Detektif! Aku Bimo si Batang. Kota Bangunan Data butuh gedung-gedung baru, dan gedungnya berbentuk batang!','Tinggi setiap batang harus sama dengan frekuensi pada tabel. Bantu aku membangun diagram batang, ya!'],()=>ready())},
+ {id:'belajar',t:'Belajar',run:b=>walk(b,'bimo',[
+  {h:'Sumbu tegak (vertikal)',say:'Sumbu tegak berisi skala angka, yaitu frekuensi atau banyak siswa.',html:barBlock(FRUIT,{hlAxis:'v'})+`<p class="note" style="margin-top:6px">Garis oranye: sumbu tegak = frekuensi.</p>`},
+  {h:'Sumbu mendatar (horizontal)',say:'Sumbu mendatar berisi nama kategori, di sini jenis buah.',html:barBlock(FRUIT,{hlAxis:'h'})+`<p class="note" style="margin-top:6px">Garis hijau: sumbu mendatar = kategori.</p>`},
+  {h:'Tinggi batang = frekuensi',say:'Tarik garis dari puncak batang ke sumbu tegak. Angkanya adalah frekuensi.',html:barBlock(FRUIT,{guide:0,noVal:true})+`<p class="note" style="margin-top:6px">Puncak batang Apel sejajar dengan skala 6.</p>`},
+  {h:'Membandingkan data',say:'Batang tertinggi berarti frekuensi terbesar. Batang terendah berarti frekuensi terkecil.',html:barBlock(FRUIT,{hl:{0:'hi',3:'lo'}})+`<p class="note" style="margin-top:6px">Hijau: tertinggi (Apel). Merah: terendah (Pisang). Selisihnya 6 − 4 = 2.</p>`}],()=>ready(true))},
+ {id:'contoh',t:'Contoh',run:b=>{const cards=FRUIT.items.map((it,i)=>({h:`Membangun batang ${it.name}`,say:`${it.name} punya frekuensi ${it.f}, jadi batangnya naik sampai skala ${it.f}.`,html:()=>`<div class="split"><div>${barBlock(FRUIT,{shown:k=>k<=i,grow:i})}</div><div>${tableHTML(FRUIT)}</div></div>`}));walk(b,'bimo',cards,()=>ready(true),'Mulai berlatih')}},
+ {id:'latih',t:'Berlatih',run:b=>{b.innerHTML=hero('bimo','Gunakan data pada tabel. Geser pengatur sampai tingginya tepat, lalu tekan Pasang.','happy')+`<div id="bw"></div>`;barBuild($('#bw',b),FRUIT,()=>{sfx('win');gain(10,b);mood(b,'bimo','wow',2500);ready(true)})}},
+ {id:'tantangan',t:'Tantangan',run:b=>quiz(b,Q3(),'batang',r=>{L.res=r;ready(true);next()})},
+ {id:'evaluasi',t:'Evaluasi',run:b=>evalStep(b)}]},
+4:{who:'piko',steps:[
+ {id:'cerita',t:'Cerita',run:b=>dialog(b,'piko',['Wuuush! Aku Piko si Lingkaran. Selamat datang di Taman Lingkaran Ajaib!','Satu kumpulan data yang sama bisa disajikan dalam bentuk lain. Kali ini kita ubah data buah menjadi diagram lingkaran.'],()=>ready())},
+ {id:'belajar',t:'Belajar',run:b=>walk(b,'piko',[
+  {h:'Satu lingkaran = semua data',say:'Seluruh lingkaran mewakili semua data, yaitu 20 siswa.',html:`<div class="split"><div>${pieBlock(FRUIT,{pct:true})}</div><div><div class="formula">Seluruh lingkaran<br>= 100%<br>= 360°</div><p>Bagian yang besar menunjukkan frekuensi yang besar.</p></div></div>`},
+  {h:'Rumus persentase',say:'Bandingkan frekuensi dengan jumlah seluruh data.',html:`<div class="formula">Persentase = (Frekuensi ÷ Jumlah seluruh data) × 100%<small>Contoh Apel: 6 ÷ 20 × 100% = 30%</small></div>`},
+  {h:'Rumus besar sudut',say:'Lingkaran penuh 360°, jadi kalikan perbandingannya dengan 360°.',html:`<div class="formula">Besar sudut = (Frekuensi ÷ Jumlah seluruh data) × 360°<small>Contoh Apel: 6 ÷ 20 × 360° = 108°</small></div>`},
+  {h:'Membaca perbandingan',say:'Besar bagian lingkaran menunjukkan perbandingan setiap kategori terhadap seluruh data.',html:pieBlock(FRUIT,{pct:true,hl:{0:1}})+`<p class="note" style="margin-top:6px">Mangga dan Jeruk sama-sama 5 siswa, jadi sudutnya sama besar.</p>`}],()=>ready(true))},
+ {id:'contoh',t:'Contoh',run:b=>walk(b,'piko',[
+  {h:'Langkah 1: tentukan data',say:'Apel: frekuensi 6. Jumlah seluruh data 20.',html:tableHTML(FRUIT)},
+  {h:'Langkah 2: hitung persentase',say:'Bagi 6 dengan 20, lalu kalikan 100%.',html:`<div class="formula">6 ÷ 20 × 100% = 0,3 × 100% = <b>30%</b></div>`},
+  {h:'Langkah 3: hitung sudut',say:'Bagi 6 dengan 20, lalu kalikan 360°.',html:`<div class="formula">6 ÷ 20 × 360° = 0,3 × 360° = <b>108°</b></div>`},
+  {h:'Langkah 4: gambar bagiannya',say:'Bagian Apel terbentuk sebesar 108°.',html:()=>pieBlock(FRUIT,{shown:i=>i===0,grow:0,pct:true})},
+  {h:'Ulangi untuk semua kategori',say:'Hasilnya selalu berjumlah 100% dan 360°.',html:`<table class="tbl"><thead><tr><th>Buah</th><th class="num">f</th><th class="num">%</th><th class="num">Sudut</th></tr></thead><tbody>${FRUIT.items.map(i=>`<tr><td>${i.e} ${i.name}</td><td class="num">${i.f}</td><td class="num">${fmt(i.pct)}%</td><td class="num">${fmt(i.ang)}°</td></tr>`).join('')}<tr class="sum"><td>Jumlah</td><td class="num">${FRUIT.n}</td><td class="num">100%</td><td class="num">360°</td></tr></tbody></table>`}],()=>ready(true),'Mulai berlatih')},
+ {id:'latih',t:'Berlatih',run:b=>{b.innerHTML=hero('piko','Pilih kategori, isi frekuensi, persentase, dan sudutnya. Kalau benar, lingkaran terbentuk!','happy')+`<div id="pw"></div>`;pieBuild($('#pw',b),FRUIT,()=>{sfx('win');gain(10,b);mood(b,'piko','wow',2500);ready(true)})}},
+ {id:'tantangan',t:'Tantangan',run:b=>quiz(b,Q4(),'lingkaran',r=>{L.res=r;ready(true);next()})},
+ {id:'evaluasi',t:'Evaluasi',run:b=>evalStep(b)}]},
+5:{who:'dito',steps:[
+ {id:'cerita',t:'Cerita',run:b=>dialog(b,'dito',['Detektif Hebat, kita sampai di Istana Data! Raja Angka menantangmu menyelesaikan semua misteri data.','Gunakan semua ilmumu: tabel, diagram batang, dan diagram lingkaran. Kamu pasti bisa!'],()=>ready())},
+ {id:'belajar',t:'Belajar',run:b=>walk(b,'dito',[
+  {h:'Kapan memakai tabel?',say:'Pakai tabel untuk menyimpan data dengan angka yang lengkap.',html:tableHTML(LIB)},
+  {h:'Kapan memakai diagram batang?',say:'Pakai diagram batang untuk membandingkan data antar kategori.',html:barBlock(FOOD)},
+  {h:'Kapan memakai diagram lingkaran?',say:'Pakai diagram lingkaran untuk menunjukkan bagian terhadap keseluruhan.',html:pieBlock(SPORT,{pct:true})},
+  {h:'Alur mengolah data',say:'Ingat urutan kerja detektif data.',html:`<div class="grid"><div class="tile a"><b>1. Kumpulkan</b>Tanya atau amati.</div><div class="tile b"><b>2. Kelompokkan</b>Satukan data yang sama.</div><div class="tile c"><b>3. Tabel</b>Hitung frekuensi.</div><div class="tile d"><b>4. Diagram</b>Batang atau lingkaran.</div><div class="tile a"><b>5. Tafsirkan</b>Baca dan ambil kesimpulan.</div></div>`}],()=>ready(true))},
+ {id:'contoh',t:'Contoh',run:b=>walk(b,'dito',[
+  {h:'Data yang sama, tiga bentuk',say:'Lihat bagaimana data olahraga disajikan dengan tabel.',html:tableHTML(SPORT)},
+  {h:'Dalam diagram batang',say:'Mudah untuk membandingkan: Basket paling tinggi.',html:barBlock(SPORT)},
+  {h:'Dalam diagram lingkaran',say:'Terlihat bagian setiap olahraga dari 30 siswa.',html:pieBlock(SPORT,{pct:true})}],()=>ready(true),'Mulai tantangan')},
+ {id:'tantangan',t:'Tantangan',run:b=>quiz(b,Q5(),'campuran',r=>{L.res=r;ready(true);next()})},
+ {id:'kasus',t:'Kasus Akhir',run:b=>caseStudy(b)},
+ {id:'evaluasi',t:'Evaluasi',run:b=>evalStep(b)}]}};
+
+function caseStudy(b){L.cs={r:0,t:3};const phase=(n,who,text)=>b.innerHTML=`<div class="qhead"><span>Kasus Akhir: tahap ${n} dari 3</span><div class="bar-mini"><i style="width:${(n-1)/3*100}%"></i></div></div>`+hero(who,text,'think')+`<div id="cw"></div>`;
+ const rec=w=>{S.asked++;if(w===0){S.right++;L.cs.r++}const t=S.topic.campuran=S.topic.campuran||{r:0,a:0};t.a++;if(w===0)t.r++;save();hud()};
+ phase(1,'dito',`Kasus: ${EKS.title.toLowerCase()} di sekolah. Ada 20 jawaban siswa. Hitung frekuensi tiap ekskul dan lengkapi tabelnya.`);
+ tableFill($('#cw',b),EKS,w=>{rec(w);gain(10,b);setTimeout(()=>{phase(2,'bimo','Bagus! Sekarang sajikan tabel itu sebagai diagram batang.');barBuild($('#cw',b),EKS,w2=>{rec(w2);gain(10,b);setTimeout(()=>{phase(3,'piko','Tahap terakhir: ubah data yang sama menjadi diagram lingkaran. Jumlah data 20.');pieBuild($('#cw',b),EKS,w3=>{rec(w3);gain(15,b);sfx('win');confetti();ready(true)})},900)})},900)},true)}
+
+function evalStep(b){const q=L.res||{right:0,total:0,miss:[]},cs=L.cs||{r:0,t:0},right=q.right+cs.r,total=q.total+cs.t,ratio=total?right/total:0,stars=ratio>=.8?3:ratio>=.5?2:1,earned=S.coins-L.coins0,D=LV[L.n];L.stars=stars;
+ b.innerHTML=hero(D.who,stars===3?'Luar biasa! Kamu menyelesaikan misi ini dengan sangat baik!':stars===2?'Bagus sekali! Sedikit lagi sempurna. Kamu hebat!':'Misi selesai! Kamu sudah berusaha dan belajar banyak. Ayo lanjutkan!',stars===1?'happy':'wow')+`<div class="stars" aria-label="${stars} bintang">${[1,2,3].map(k=>`<span class="${k<=stars?'on':''}" style="animation-delay:${k*.25}s">★</span>`).join('')}</div><div class="sumgrid"><div class="tile"><b>${earned}</b>koin di level ini</div><div class="tile"><b>${right}/${total}</b>benar di percobaan pertama</div><div class="tile"><b>${BADGES[L.n-1].e}</b>${BADGES[L.n-1].n}</div></div>${q.miss.length?`<h4>Yuk, ulas bersama</h4>${q.miss.map(m=>`<div class="miss"><b>${m.q}</b><br>${m.e||''}</div>`).join('')}`:'<p class="msg good">Tidak ada yang terlewat. Sempurna!</p>'}<div class="row end" style="margin-top:12px"><button class="btn ghost" data-act="again">Ulangi level</button><button class="btn go" data-act="finish">${L.n<5?'Selesaikan misi ✔':'Lihat Hasil Akhir ✔'}</button></div>`;sfx('win');confetti()}
+function finishLevel(){const n=L.n;S.done[n]=1;S.stars[n]=Math.max(S.stars[n]||0,L.stars||1);award('b'+n);if(L.stars===3)award('bx');save();hud();curtain(n<5?'Misi selesai!':'Detektif Data Terhebat!',()=>{main(n<5?map:results)})}
+function startLevel(n){L={n,step:0,ok:{},res:null,cs:null,coins0:S.coins};cur.fn=renderLevel;ret=null;curtain(LVN[n],renderLevel)}
+function renderLevel(){const D=LV[L.n],st=D.steps[L.step];show(`<section class="lvl"><div class="lvl-top"><button class="btn ghost sm" data-act="map">← Peta</button><div class="place"><small>Level ${L.n}</small><b>${LVN[L.n]}</b></div><ol class="chips">${D.steps.map((s,i)=>`<li class="${i<L.step?'done':i===L.step?'now':''}">${s.t}</li>`).join('')}</ol></div><div class="panel" id="panel"></div><div class="lvl-nav"><button class="btn ghost" data-act="prev" ${L.step?'':'disabled'}>← Kembali</button><button class="btn ghost" data-act="again">Ulangi level</button><button class="btn go" id="nextBtn" data-act="next" ${st.id==='evaluasi'?'hidden':''} disabled>Lanjut →</button></div></section>`,L.n);st.run($('#panel'));if(L.ok[st.id])$('#nextBtn').disabled=false}
+function ready(pulse){const st=LV[L.n].steps[L.step];L.ok[st.id]=true;const nb=$('#nextBtn');if(nb){nb.disabled=false;if(pulse){nb.classList.remove('pulse');void nb.offsetWidth;nb.classList.add('pulse')}}}
+function next(){const D=LV[L.n];if(L.step<D.steps.length-1){L.step++;renderLevel()}}
+
+/* ---------- other screens ---------- */
+const NB={
+ data:()=>`<h3>Data dan informasi</h3><p>Data adalah kumpulan fakta atau keterangan, misalnya angka, nama, atau ciri. Data diperoleh dengan wawancara, angket, pengamatan, atau pengukuran.</p><div class="grid" style="margin-top:10px"><div class="tile a"><b>Data kategori</b>Jenis buah, warna, olahraga.</div><div class="tile b"><b>Data bilangan</b>Tinggi, berat, jumlah.</div></div><p style="margin-top:10px">Data yang sudah diolah dan dibaca artinya disebut informasi.</p>`,
+ tabel:()=>`<h3>Tabel frekuensi</h3><p>Frekuensi adalah banyaknya kemunculan suatu data. Jumlah semua frekuensi sama dengan banyak data.</p><div style="margin-top:10px">${tableHTML(FRUIT)}</div>`,
+ batang:()=>`<h3>Diagram batang</h3><p>Sumbu mendatar berisi kategori, sumbu tegak berisi frekuensi. Tinggi batang sama dengan frekuensi. Batang tertinggi berarti data terbanyak.</p><div style="margin-top:10px">${barBlock(FRUIT)}</div>`,
+ lingkaran:()=>`<h3>Diagram lingkaran</h3><p>Seluruh lingkaran mewakili semua data: 100% dan 360°. Setiap bagian menunjukkan perbandingan kategori terhadap seluruh data.</p><div style="margin-top:10px">${pieBlock(FRUIT,{pct:true})}</div>`,
+ rumus:()=>`<h3>Rumus penting</h3><div class="formula">Persentase = (Frekuensi ÷ Jumlah seluruh data) × 100%</div><div class="formula">Besar sudut = (Frekuensi ÷ Jumlah seluruh data) × 360°</div><div class="formula">Selisih = data terbesar − data terkecil<small>Jumlah = frekuensi semua kategori dijumlahkan</small></div>`};
+const NBT={data:'Data',tabel:'Tabel',batang:'Diagram Batang',lingkaran:'Diagram Lingkaran',rumus:'Rumus'};
+function notebook(t){t=t||'data';show(`<section><div class="hero">${''}<div class="cwrap">${CH.dito('happy')}</div><div class="bubble"><b class="who">Buku Catatan Detektif</b><p>Rangkuman materi yang bisa kamu buka kapan saja.</p></div></div><div class="panel"><div class="nbtabs">${Object.keys(NBT).map(k=>`<button class="btn sm ${k===t?'on':'ghost'}" data-act="nbtab" data-t="${k}">${NBT[k]}</button>`).join('')}</div><div class="lesson">${NB[t]()}</div></div><div class="row end" style="margin-top:12px"><button class="btn go" data-act="back">← Kembali</button></div></section>`,0)}
+function gallery(){const st=Object.values(S.stars).reduce((a,b)=>a+b,0);show(`<section><div class="panel"><h2>Galeri Penghargaan</h2><p class="note" style="margin:6px 0 12px">Bintang: ${st} dari 15 • Lencana: ${Object.keys(S.badges).length} dari ${BADGES.length}</p><h4 style="margin-bottom:8px">Bintang per level</h4><div class="grid" style="margin-bottom:16px">${[1,2,3,4,5].map(n=>`<div class="tile ${S.done[n]?'b':''}"><b>Level ${n}</b>${LVN[n]}<br><span style="color:#e0a000;font-size:1.3rem">${S.done[n]?'★'.repeat(S.stars[n]||1)+'<span style="color:#cfd8e6">'+'★'.repeat(3-(S.stars[n]||1))+'</span>':'<span style="color:#cfd8e6">★★★</span>'}</span></div>`).join('')}</div><h4 style="margin-bottom:8px">Lencana</h4><div class="badges">${BADGES.map(b=>`<div class="badge ${S.badges[b.id]?'':'lock'}"><span class="em">${b.e}</span><div><b>${b.n}</b><small>${b.d}</small></div></div>`).join('')}</div></div><div class="row end" style="margin-top:12px"><button class="btn go" data-act="back">← Kembali</button></div></section>`,0)}
+function practiceMenu(){show(`<section>${hero('dito','Pilih materi yang ingin kamu latih. Soal dan datanya selalu baru!','happy')}<div class="panel"><div class="topics">${[['data','Pengertian Data','Fakta, jenis data, cara mengumpulkan'],['tabel','Tabel Frekuensi','Membaca dan melengkapi tabel'],['batang','Diagram Batang','Membaca skala, selisih, jumlah'],['lingkaran','Diagram Lingkaran','Persentase dan besar sudut'],['campuran','Campuran','Semua materi dalam satu sesi']].map(t=>`<button data-act="ptopic" data-t="${t[0]}"><b>${t[1]}</b><span class="note">${t[2]}</span></button>`).join('')}</div></div><div class="row end" style="margin-top:12px"><button class="btn go" data-act="back">← Kembali</button></div></section>`,0)}
+function practiceRun(t){show(`<section><div class="panel"><div id="pq"></div></div></section>`,0);quiz($('#pq'),genQs(t),t==='campuran'?'campuran':t,r=>{S.practiced++;award('bp');save();$('#pq').innerHTML=`${hero('dito',r.right===r.total?'Sempurna! Semua benar di percobaan pertama!':'Latihan selesai! Terus berlatih, kamu makin jago.','wow')}<div class="sumgrid"><div class="tile"><b>${r.right}/${r.total}</b>benar di percobaan pertama</div><div class="tile"><b>${S.coins}</b>total koin</div></div>${r.miss.map(m=>`<div class="miss"><b>${m.q}</b><br>${m.e||''}</div>`).join('')}<div class="row end" style="margin-top:10px"><button class="btn ghost" data-act="practice">Menu latihan</button><button class="btn go" data-act="ptopic" data-t="${t}">Latihan lagi</button></div>`;confetti()})}
+const TN={data:'Pengertian data',tabel:'Tabel frekuensi',batang:'Diagram batang',lingkaran:'Diagram lingkaran',campuran:'Memilih penyajian data'};
+let confirmReset=false;
+function results(){const dn=[1,2,3,4,5].filter(n=>S.done[n]),pct=S.asked?Math.round(S.right/S.asked*100):0,weak=Object.keys(S.topic).filter(k=>S.topic[k].a>0&&S.topic[k].r/S.topic[k].a<.7);const msg=dn.length===5?(pct>=80?'Luar biasa! Kamu benar-benar Detektif Data Terhebat. Kota Angka terselamatkan berkat kamu!':'Selamat, semua misi selesai! Dengan latihan sedikit lagi, kamu akan makin hebat.'):'Petualanganmu masih berlanjut. Selesaikan semua level untuk membuka gelar Detektif Data Terhebat!';
+ show(`<section>${hero('dito',msg,dn.length===5?'wow':'happy')}<div class="panel"><h2>Hasil Permainan</h2><div class="sumgrid"><div class="tile"><b>${S.coins}</b>total poin (koin)</div><div class="tile"><b>${S.right}</b>jawaban benar (percobaan pertama)</div><div class="tile"><b>${pct}%</b>persentase keberhasilan</div><div class="tile"><b>${dn.length}/5</b>level selesai</div></div><h4>Level yang sudah diselesaikan</h4><p style="margin:4px 0 12px">${dn.length?dn.map(n=>`Level ${n} ${'★'.repeat(S.stars[n]||1)}`).join(' • '):'Belum ada.'}</p><h4>Materi yang perlu dipelajari kembali</h4><p style="margin:4px 0 12px">${weak.length?weak.map(k=>`<span class="tag">${TN[k]||k}</span>`).join(' ')+' — buka Buku Catatan atau Latihan Bebas.':(S.asked?'Tidak ada. Semua materi sudah kuat!':'Belum ada data. Mainkan dulu satu level.')}</p><div class="row"><button class="btn warm" data-act="notebook">Buku Catatan</button><button class="btn ghost" data-act="gallery">Penghargaan</button><button class="btn ghost" data-act="practice">Latihan Bebas</button></div></div><div class="row end" style="margin-top:12px">${confirmReset?`<span class="tag">Hapus semua kemajuan?</span><button class="btn warm" data-act="reset2">Ya, ulangi dari awal</button><button class="btn ghost" data-act="reset0">Batal</button>`:`<button class="btn ghost" data-act="reset">Ulangi permainan</button>`}<button class="btn go" data-act="map">Ke peta</button></div></section>`,0)}
+
+/* ---------- actions ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+ switch(a){
+ case'home':main(home);break;
+ case'map':main(map);break;
+ case'lvl':{const n=+b.dataset.n;if(n>1&&!S.done[n-1]){toast('Selesaikan misi sebelumnya dulu ya!');sfx('bad');break}startLevel(n);break}
+ case'prev':if(L.step){L.step--;renderLevel()}break;
+ case'next':next();break;
+ case'again':startLevel(L.n);break;
+ case'finish':finishLevel();break;
+ case'notebook':util(()=>notebook());break;
+ case'nbtab':notebook(b.dataset.t);break;
+ case'gallery':util(gallery);break;
+ case'practice':util(practiceMenu);break;
+ case'ptopic':practiceRun(b.dataset.t);break;
+ case'results':util(results);break;
+ case'back':{const f=ret||map;ret=null;f();break}
+ case'sfx':S.sfx=!S.sfx;save();hud();toast(S.sfx?'Efek suara menyala':'Efek suara mati');break;
+ case'music':S.music=!S.music;music(S.music);hud();toast(S.music?'Musik latar menyala':'Musik latar mati');break;
+ case'reset':confirmReset=true;results();break;
+ case'reset0':confirmReset=false;results();break;
+ case'reset2':{const s=S.sfx;S=fresh();S.sfx=s;confirmReset=false;save();hud();L=null;main(home);toast('Permainan diulang dari awal. Selamat bertualang!');break}}});
+
+hud();main(home);
+})();
+</script>
+
+</body></html>

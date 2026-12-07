@@ -1,0 +1,1462 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Petualangan Data</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+/* Konsep: kertas milimeter sebagai alas. Tiap halaman adalah satu lembar kerja
+   berisi panel diagram dan panel kontrol. Tombol bergaya stiker bergaris tebal. */
+:root{
+  --bg:#EAF4F0; --grid:#D4E6DF; --surface:#FFFFFF; --surface-2:#F3F9F6;
+  --ink:#10302E; --ink-soft:#3F5E59; --line:#C6DCD4; --axis:#587872; --edge:#10302E;
+  --primary:#0B7A70; --primary-ink:#FFFFFF; --primary-soft:#D3EEE8;
+  --sun:#FFC233; --sun-ink:#3A2900;
+  --good:#17743F; --good-bg:#DDF4E6; --bad:#B3261E; --bad-bg:#FDE4E1;
+  --focus:#1757D6; --on-chart:#10302E;
+  --c1:#FF7A7A; --c2:#FFC233; --c3:#3DD6C3; --c4:#6FA8FF; --c5:#B79CFF; --c6:#FF9ED8; --c7:#A8E05F; --c8:#FF9F5A;
+  --f-display:"Baloo 2", ui-rounded, "Nunito", system-ui, sans-serif;
+  --f-body:"Nunito", ui-rounded, system-ui, "Segoe UI", sans-serif;
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1D20; --grid:#16302F; --surface:#152A2D; --surface-2:#1B3438;
+    --ink:#E7F4F0; --ink-soft:#A9C8C1; --line:#2B4B48; --axis:#8FB3AB; --edge:#030B0C;
+    --primary:#3DD6C3; --primary-ink:#06302C; --primary-soft:#12413E;
+    --sun:#FFC233; --sun-ink:#3A2900;
+    --good:#6FE0A0; --good-bg:#12372A; --bad:#FF9A92; --bad-bg:#3E1D1B;
+    --focus:#FFD166; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1D20; --grid:#16302F; --surface:#152A2D; --surface-2:#1B3438;
+  --ink:#E7F4F0; --ink-soft:#A9C8C1; --line:#2B4B48; --axis:#8FB3AB; --edge:#030B0C;
+  --primary:#3DD6C3; --primary-ink:#06302C; --primary-soft:#12413E;
+  --sun:#FFC233; --sun-ink:#3A2900;
+  --good:#6FE0A0; --good-bg:#12372A; --bad:#FF9A92; --bad-bg:#3E1D1B;
+  --focus:#FFD166; color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background-color:var(--bg); color:var(--ink);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  font-family:var(--f-body); font-size:17px; line-height:1.55;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;margin:0;text-wrap:balance;font-weight:800}
+h1{font-size:clamp(2.5rem,7vw,4.2rem)}
+h2{font-size:clamp(1.8rem,4.2vw,2.5rem)}
+h3{font-size:1.3rem}
+h1:focus,h2:focus{outline:none}
+p{margin:0}
+b,strong{font-weight:800}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Bilah atas */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:2px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;padding-top:9px;padding-bottom:9px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:800 1.15rem var(--f-display)}
+.brand svg{flex:none}
+.progress{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.prog{flex:1;height:14px;border-radius:99px;background:var(--surface-2);border:2px solid var(--line);overflow:hidden;min-width:60px}
+.prog span{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.prog-txt{font:800 .85rem var(--f-body);color:var(--ink-soft);white-space:nowrap}
+.score{display:flex;align-items:center;gap:6px;font:800 .95rem var(--f-body);background:var(--sun);color:var(--sun-ink);border-radius:99px;padding:5px 14px;white-space:nowrap;border:2px solid var(--edge)}
+@media (max-width:560px){.brand span{display:none}.score .lbl{display:none}.bar{gap:10px}}
+
+main.wrap{padding-top:22px;padding-bottom:140px}
+
+/* Tombol */
+.btn{font:800 1rem/1 var(--f-body);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:99px;border:2px solid var(--edge);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--edge);transition:transform .08s,box-shadow .08s,background .15s;text-decoration:none}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:0 3px 0 var(--edge);transform:none}
+.btn-primary{background:var(--primary);color:var(--primary-ink)}
+.btn-primary:hover{background:var(--primary);filter:brightness(1.08)}
+.btn-sun{background:var(--sun);color:var(--sun-ink)}
+.btn-sun:hover{background:var(--sun);filter:brightness(1.05)}
+.btn-sm{min-height:42px;padding:0 14px;font-size:.92rem}
+.btn-lg{min-height:56px;padding:0 28px;font-size:1.15rem}
+.btn svg{flex:none}
+
+/* Navigasi bawah */
+.navbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:2px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.nav-in .grow{flex:1}
+.dots{display:none;gap:7px;align-items:center;justify-content:center;flex:1}
+.dots button{width:14px;height:14px;border-radius:50%;border:2px solid var(--axis);background:transparent;padding:0;cursor:pointer}
+.dots button.done{background:var(--axis)}
+.dots button[aria-current="page"]{background:var(--primary);border-color:var(--primary);transform:scale(1.3)}
+@media (min-width:780px){.dots{display:flex}.nav-in .grow{display:none}}
+@media (max-width:560px){.nav-in .btn .t-opt{display:none}.nav-in .btn{padding:0 14px}}
+
+/* Halaman */
+.page{display:block}
+.enter-fwd{animation:inFwd .5s cubic-bezier(.2,.8,.2,1) both}
+.enter-back{animation:inBack .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes inFwd{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+.page-head{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;align-items:flex-start}
+.eyebrow{display:inline-block;font:800 .78rem var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--primary-ink);background:var(--primary);padding:4px 12px;border-radius:99px}
+.lead{max-width:62ch;color:var(--ink-soft);font-size:1.08rem}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+@media (max-width:860px){.grid-2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 4px 0 var(--line);min-width:0}
+.card>h3{margin-bottom:6px}
+.card>p+*{margin-top:12px}
+.muted{color:var(--ink-soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--edge);flex:none}
+.note{padding:12px 14px;border-radius:14px;background:var(--primary-soft);border:2px solid var(--line);color:var(--ink)}
+
+/* Beranda */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding-top:6px}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero-text{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.hero h1 span{display:block}
+.hero h1 .sub{font-size:clamp(1.3rem,3.2vw,1.9rem);color:var(--primary);margin-top:6px}
+.hero-card{background:var(--surface);border:2px solid var(--line);border-radius:28px;padding:10px;box-shadow:0 6px 0 var(--line)}
+.hero-svg{display:block;width:100%;height:auto}
+.hero-cap{font:800 15px var(--f-body);fill:var(--ink)}
+.hero-num{font:800 15px var(--f-body);fill:var(--on-chart);text-anchor:middle}
+.hero-total{font:800 26px var(--f-display);fill:var(--ink);text-anchor:middle}
+.hero-unit{font:700 11px var(--f-body);fill:var(--ink-soft);text-anchor:middle}
+.hb-r{transform-box:fill-box;transform-origin:50% 100%;animation:hbar 9s ease-in-out infinite both;animation-delay:var(--d,0s)}
+.hb-chip{animation:hchip 9s ease-in-out infinite both;animation-delay:var(--d,0s)}
+@keyframes hbar{0%,60%{transform:scaleY(1)}72%,80%{transform:scaleY(0)}96%,100%{transform:scaleY(1)}}
+@keyframes hchip{0%,60%{transform:translateY(0);opacity:1}72%,80%{transform:translateY(var(--h));opacity:0}96%,100%{transform:translateY(0);opacity:1}}
+.hp{fill:none;stroke-width:26;animation:hseg 9s ease-in-out infinite both;animation-delay:var(--d,0s)}
+@keyframes hseg{0%,60%{stroke-dasharray:var(--p) var(--q)}72%,80%{stroke-dasharray:0 100}96%,100%{stroke-dasharray:var(--p) var(--q)}}
+.fl{animation:flt 3.2s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes flt{from{transform:translateY(6px)}to{transform:translateY(-8px)}}
+
+/* Tabel */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th{background:var(--primary-soft);text-align:left;padding:10px 14px;font-weight:800;font-size:.95rem}
+.tbl td{padding:4px 14px;border-top:2px solid var(--line)}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.tbl tr.is-sel td{background:var(--primary-soft)}
+.tbl tfoot td{background:var(--surface-2);font-weight:800}
+.row-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;padding:0;font:700 1rem var(--f-body);color:var(--ink);cursor:pointer;text-align:left}
+.tbl-wrap{overflow-x:auto}
+.info-box{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--surface-2);border:2px dashed var(--line);min-height:96px}
+.ppl-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.ppl{width:22px;height:26px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kind{padding:12px;border-radius:14px;background:var(--surface-2);border:2px solid var(--line)}
+.kind b{display:block;font-family:var(--f-display);font-size:1.05rem}
+.kind span{font-size:.92rem;color:var(--ink-soft)}
+
+/* Diagram */
+.chart-host{width:100%}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+.ch-title{font:800 15px var(--f-display);fill:var(--ink);text-anchor:middle}
+.ch-tick{font:700 12px var(--f-body);fill:var(--ink-soft)}
+.ch-axis-title{font:800 12px var(--f-body);fill:var(--ink-soft);text-anchor:middle}
+.ch-grid{stroke:var(--line);stroke-width:1}
+.ch-axis{stroke:var(--axis);stroke-width:2}
+.bar{cursor:pointer}
+.bar:focus{outline:none}
+.bar:not([tabindex]){cursor:default}
+.bar-rect{stroke:var(--edge);stroke-width:2;transition:filter .15s}
+.bar:hover .bar-rect{filter:brightness(1.07)}
+.bar.is-sel .bar-rect{stroke:var(--ink);stroke-width:4}
+.bar:focus-visible .bar-rect{stroke:var(--focus);stroke-width:4}
+.bar-val{font:800 15px var(--f-body);fill:var(--ink);text-anchor:middle;font-variant-numeric:tabular-nums}
+.bar-cat{font:700 13px var(--f-body);fill:var(--ink);text-anchor:middle}
+.bar-rect.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--delay,0s)}
+.bar-val.pop{animation:popIn .4s ease both;animation-delay:calc(var(--delay,0s) + .55s)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes popIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slice{cursor:pointer;transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
+.slice:focus{outline:none}
+.slice path,.slice circle{stroke:var(--surface);stroke-width:3;transition:stroke .15s}
+.slice.is-sel path,.slice.is-sel circle{stroke:var(--ink)}
+.slice:focus-visible path,.slice:focus-visible circle{stroke:var(--focus);stroke-width:5}
+.pie-lbl{font:800 15px var(--f-body);fill:var(--on-chart);text-anchor:middle;pointer-events:none;font-variant-numeric:tabular-nums}
+.pie-in{animation:pieIn .7s cubic-bezier(.22,1,.36,1) both;transform-origin:center}
+@keyframes pieIn{from{opacity:0;transform:scale(.7) rotate(-40deg)}to{opacity:1;transform:none}}
+.chart-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.readout{flex:1;min-width:180px;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:2px dashed var(--line);font-weight:700}
+.lg-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.lg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:99px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);font:700 .95rem var(--f-body);cursor:pointer}
+.lg.is-sel{border-color:var(--ink);background:var(--primary-soft)}
+.lg .lg-v{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+/* Kontrol */
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;padding:5px;background:var(--surface-2);border:2px solid var(--line);border-radius:99px}
+.seg button{min-height:42px;padding:0 16px;border-radius:99px;border:0;background:transparent;color:var(--ink);font:800 .95rem var(--f-body);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.ed-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dot name val" "ctl ctl ctl";gap:6px 10px;align-items:center;padding:10px 0;border-bottom:2px dashed var(--line)}
+.ed-row:last-child{border-bottom:0}
+.ed-row .dot{grid-area:dot}
+.ed-label{grid-area:name;font-weight:800}
+.ed-name{grid-area:name;min-width:0;width:100%;font:700 1rem var(--f-body);padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink)}
+.ed-val{grid-area:val;font:800 1.15rem var(--f-display);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.ed-ctl{grid-area:ctl;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.ed-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--edge);background:var(--sun);color:var(--sun-ink);font:800 1.4rem/1 var(--f-body);cursor:pointer;box-shadow:0 3px 0 var(--edge);padding:0}
+.ed-btn:active{transform:translateY(3px);box-shadow:none}
+.ed-range{width:100%;height:32px;accent-color:var(--primary);margin:0}
+.ed-num{width:100%;min-width:0;text-align:center;font:800 1.1rem var(--f-body);padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink)}
+.ed-del{grid-area:val;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;font:800 1.1rem var(--f-body)}
+.ed-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+/* Pertanyaan */
+.q{padding:16px;border-radius:16px;background:var(--surface-2);border:2px solid var(--line)}
+.q-text{font-weight:800;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 1rem var(--f-body);cursor:pointer;text-align:left}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.right::after{content:"\2713";color:var(--good);font-weight:800}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt.wrong::after{content:"\2715";color:var(--bad);font-weight:800}
+.opt[disabled]{cursor:default}
+.numrow{display:flex;gap:10px;flex-wrap:wrap}
+.numrow input{flex:1;min-width:110px;font:800 1.1rem var(--f-body);padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
+.q-fb{margin-top:12px;padding:0}
+.q-fb:empty{display:none}
+.q-fb.ok,.q-fb.no{padding:12px 14px;border-radius:14px;border:2px solid}
+.q-fb.ok{background:var(--good-bg);border-color:var(--good)}
+.q-fb.no{background:var(--bad-bg);border-color:var(--bad)}
+.q-fb .star{width:22px;height:22px;vertical-align:-5px;margin-right:4px;animation:starPop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes starPop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+.q-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.q-visual{margin-bottom:14px;padding:10px;border-radius:14px;background:var(--surface);border:2px solid var(--line)}
+
+/* Langkah-langkah */
+.stepper-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sdots{display:flex;gap:6px}
+.sdots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--axis);display:block}
+.sdots i.on{background:var(--primary);border-color:var(--primary)}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:800 1.3rem var(--f-display);margin:12px 0}
+.term{min-width:44px;text-align:center;padding:4px 12px;border-radius:12px;background:var(--c,var(--c2));color:var(--on-chart);border:2px solid var(--edge)}
+.term.res{background:var(--sun);color:var(--sun-ink)}
+.formula{padding:14px 16px;border-radius:14px;background:var(--surface-2);border:2px solid var(--line);font:800 1.1rem var(--f-display);line-height:1.8}
+.formula u{text-decoration:none;padding:1px 8px;border-radius:8px;border:2px solid var(--edge)}
+.formula .f1{background:var(--c4);color:var(--on-chart)}
+.formula .f2{background:var(--c7);color:var(--on-chart)}
+.calc-lines{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.calc-lines li{padding:10px 14px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line);animation:inFwd .4s both}
+.calc-lines li:last-child{background:var(--sun);color:var(--sun-ink);border-color:var(--edge)}
+.step-actions{display:flex;gap:10px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.mini-tbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.mini-tbl th,.mini-tbl td{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left}
+.mini-tbl td.num,.mini-tbl th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-tbl tfoot td{font-weight:800;border-bottom:0}
+.mini-tbl tr.pick{cursor:pointer}
+.mini-tbl tr.is-sel td{background:var(--primary-soft)}
+
+/* Panel info */
+.facts{display:grid;gap:8px;margin:10px 0 0}
+.fact{padding:10px 14px;border-radius:12px;background:var(--surface);border:2px solid var(--line)}
+.fact small{display:block;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
+.fact.on{border-color:var(--ink);background:var(--primary-soft)}
+
+/* Kuis */
+.qhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.qstars{display:flex;gap:6px}
+.qstars svg{width:26px;height:26px}
+.qstars .s-on{fill:var(--sun);stroke:var(--edge)}
+.qstars .s-half{fill:var(--c4);stroke:var(--edge)}
+.qstars .s-off{fill:var(--surface-2);stroke:var(--axis)}
+.qstars .s-cur{fill:var(--surface);stroke:var(--ink)}
+.result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0}
+.result .big{font:800 clamp(2.6rem,9vw,4.4rem)/1 var(--f-display);color:var(--primary)}
+.result .stars svg{width:48px;height:48px}
+
+/* Misi */
+.missions{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.missions li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);font-weight:700}
+.missions li .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--axis);display:grid;place-items:center;flex:none;background:var(--surface)}
+.missions li.ok{border-color:var(--good);background:var(--good-bg)}
+.missions li.ok .ck{background:var(--good);border-color:var(--good);color:var(--surface)}
+.missions li .ck svg{width:16px;height:16px;opacity:0}
+.missions li.ok .ck svg{opacity:1}
+.sum-card .tbl td{padding:6px 12px}
+.sum-card .tbl tfoot td{padding:8px 12px}
+
+/* Penutup */
+.sum-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sum-list li{padding:14px 16px;border-radius:16px;background:var(--surface);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.sum-list li b{display:block;font-family:var(--f-display);font-size:1.1rem;margin-bottom:2px}
+.sum-list li span{font-size:.95rem;color:var(--ink-soft)}
+.sum-list .k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sun);color:var(--sun-ink);font:800 .9rem var(--f-body);margin-bottom:6px;border:2px solid var(--edge)}
+textarea{width:100%;min-height:110px;font:600 1rem/1.5 var(--f-body);padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);resize:vertical}
+
+/* Modal, efek */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,24,24,.62);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal-card{width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--surface);border:2px solid var(--edge);border-radius:22px;padding:22px;box-shadow:0 8px 0 var(--edge);animation:popIn .3s ease both}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.steps-list{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:10px}
+.goal-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.goal-list li{display:flex;gap:10px;align-items:flex-start}
+.goal-list svg{flex:none;width:24px;height:24px;margin-top:2px;color:var(--primary)}
+#wipe{position:fixed;inset:0;z-index:40;background:var(--sun);display:grid;place-items:center;font:800 clamp(2rem,8vw,4rem) var(--f-display);color:var(--sun-ink)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+#fx i{position:absolute;top:-24px;border-radius:2px;animation:fall 1.9s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),108vh) rotate(var(--rot))}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <button class="brand" id="brand" type="button" aria-label="Ke halaman beranda">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="10" style="fill:var(--primary);stroke:var(--edge);stroke-width:2"/><rect x="7" y="17" width="5" height="10" rx="1.5" style="fill:var(--c2)"/><rect x="14.5" y="10" width="5" height="17" rx="1.5" style="fill:var(--c1)"/><rect x="22" y="14" width="5" height="13" rx="1.5" style="fill:var(--c4)"/></svg>
+      <span>Petualangan Data</span>
+    </button>
+    <div class="progress">
+      <div class="prog" id="prog" role="progressbar" aria-label="Progres belajar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="11"><span id="prog-fill"></span></div>
+      <span class="prog-txt" id="prog-txt">Halaman 1/9</span>
+    </div>
+    <div class="score" id="score" title="Skor kuis"><span class="lbl">Skor kuis</span> <b id="score-n">0</b></div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- HALAMAN 1 -->
+<section class="page" id="p0" aria-label="Pembukaan">
+  <div class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">Matematika · Kelas VII</span>
+      <h1><span>Petualangan Data</span><span class="sub">Mengubah Angka Menjadi Diagram</span></h1>
+      <p class="lead">Ikuti Dika mengumpulkan data makanan favorit teman sekelasnya. Kamu akan membuat diagram batang dan diagram lingkaran, mengubah datanya, lalu menguji pemahamanmu.</p>
+      <div class="row">
+        <button class="btn btn-primary btn-lg" id="btn-start" type="button">Mulai Belajar
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="row">
+        <button class="btn" id="btn-help" type="button">Petunjuk Penggunaan</button>
+        <button class="btn" id="btn-goals" type="button">Tujuan Pembelajaran</button>
+      </div>
+    </div>
+    <div class="hero-card">
+      <svg class="hero-svg" viewBox="0 0 520 430" role="img" aria-label="Seorang siswa memegang kaca pembesar di depan papan data. Angka berubah menjadi diagram batang dan diagram lingkaran.">
+        <rect x="150" y="30" width="350" height="320" rx="24" style="fill:var(--surface-2);stroke:var(--edge);stroke-width:4"/>
+        <g style="stroke:var(--line);stroke-width:1.5">
+          <line x1="170" x2="480" y1="140" y2="140"/><line x1="170" x2="480" y1="190" y2="190"/><line x1="170" x2="480" y1="240" y2="240"/><line x1="170" x2="480" y1="290" y2="290"/>
+        </g>
+        <text x="176" y="68" class="hero-cap">Makanan favorit</text>
+        <line x1="172" x2="410" y1="322" y2="322" style="stroke:var(--axis);stroke-width:3;stroke-linecap:round"/>
+        <g id="hero-bars"></g>
+        <g id="hero-pie"></g>
+        <!-- siswa -->
+        <rect x="64" y="338" width="22" height="54" rx="8" style="fill:#2B3A67"/>
+        <rect x="98" y="338" width="22" height="54" rx="8" style="fill:#2B3A67"/>
+        <rect x="56" y="386" width="36" height="14" rx="7" style="fill:var(--ink)"/>
+        <rect x="92" y="386" width="36" height="14" rx="7" style="fill:var(--ink)"/>
+        <rect x="52" y="250" width="80" height="100" rx="30" style="fill:var(--c4);stroke:var(--edge);stroke-width:3"/>
+        <path d="M60 280 L44 336" style="stroke:#E8B07C;stroke-width:14;stroke-linecap:round" fill="none"/>
+        <circle cx="92" cy="200" r="40" style="fill:#E8B07C;stroke:var(--edge);stroke-width:3"/>
+        <path d="M52 198 a40 40 0 0 1 80 0 q-18 -16 -40 -12 q-22 -4 -40 12z" style="fill:#2A1F3D"/>
+        <circle cx="78" cy="204" r="11" fill="none" style="stroke:var(--edge);stroke-width:3"/>
+        <circle cx="106" cy="204" r="11" fill="none" style="stroke:var(--edge);stroke-width:3"/>
+        <path d="M89 204 h6" style="stroke:var(--edge);stroke-width:3"/>
+        <circle cx="78" cy="204" r="3" style="fill:var(--edge)"/><circle cx="106" cy="204" r="3" style="fill:var(--edge)"/>
+        <path d="M80 222 q12 12 24 0" fill="none" style="stroke:var(--edge);stroke-width:3;stroke-linecap:round"/>
+        <path d="M122 270 L154 226" style="stroke:#E8B07C;stroke-width:14;stroke-linecap:round" fill="none"/>
+        <circle cx="168" cy="208" r="21" style="fill:rgba(255,255,255,.45);stroke:var(--edge);stroke-width:5"/>
+        <path d="M153 224 L146 234" style="stroke:var(--edge);stroke-width:7;stroke-linecap:round"/>
+        <g class="fl" style="--d:0s"><circle cx="34" cy="120" r="17" style="fill:var(--c2);stroke:var(--edge);stroke-width:2.5"/><text x="34" y="126" class="hero-num">8</text></g>
+        <g class="fl" style="--d:-1s"><circle cx="86" cy="86" r="17" style="fill:var(--c3);stroke:var(--edge);stroke-width:2.5"/><text x="86" y="92" class="hero-num">6</text></g>
+        <g class="fl" style="--d:-2s"><circle cx="128" cy="132" r="15" style="fill:var(--c1);stroke:var(--edge);stroke-width:2.5"/><text x="128" y="138" class="hero-num">5</text></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN 2 -->
+<section class="page" id="p1" hidden aria-label="Mengenal data">
+  <header class="page-head">
+    <span class="eyebrow">Halaman 2 · Mengenal Data</span>
+    <h2>Apa itu data?</h2>
+    <p class="lead">Data adalah kumpulan keterangan atau fakta yang diperoleh dari mengamati, menghitung, atau mengukur. Contohnya, jawaban teman-temanmu saat ditanya makanan favorit.</p>
+  </header>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Makanan favorit siswa kelas VII</h3>
+      <p class="muted">Dika menanyai teman sekelasnya satu per satu. Klik sebuah baris untuk melihat ceritanya.</p>
+      <div class="tbl-wrap"><table class="tbl" id="t2"><thead><tr><th scope="col">Makanan Favorit</th><th scope="col" class="num">Jumlah Siswa</th></tr></thead><tbody></tbody></table></div>
+      <div class="info-box" id="t2-info" aria-live="polite"></div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>Tiga cara menyajikan data</h3>
+        <div class="kinds">
+          <div class="kind"><b>Tabel</b><span>Menyusun data dalam baris dan kolom.</span></div>
+          <div class="kind"><b>Diagram batang</b><span>Tinggi batang menunjukkan jumlah.</span></div>
+          <div class="kind"><b>Diagram lingkaran</b><span>Sektor menunjukkan bagian dari keseluruhan.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Coba jawab</h3>
+        <div id="q2host"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN 3 -->
+<section class="page" id="p2" hidden aria-label="Diagram batang">
+  <header class="page-head">
+    <span class="eyebrow">Halaman 3 · Diagram Batang</span>
+    <h2>Tabel berubah menjadi batang</h2>
+    <p class="lead">Setiap batang mewakili satu kategori. Makin tinggi batangnya, makin besar jumlahnya. Ubah datanya dan lihat batangnya ikut berubah.</p>
+  </header>
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-host"><svg class="chart" id="bar3" role="group" aria-label="Diagram batang makanan favorit"></svg></div>
+      <div class="chart-actions">
+        <div class="readout" id="ro3" aria-live="polite"></div>
+        <button class="btn btn-sm" id="b3-replay" type="button">Putar ulang animasi</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Ubah datanya</h3>
+      <p class="muted">Geser penggeser, atau tekan tombol + dan −.</p>
+      <div id="ed3"></div>
+      <div class="ed-tools"><button class="btn btn-sm" id="b3-reset" type="button">Kembalikan data awal</button></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3>Baca diagramnya</h3>
+    <p class="muted">Jawaban mengikuti data yang sedang tampil di diagram.</p>
+    <div class="q-grid" id="q3host" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- HALAMAN 4 -->
+<section class="page" id="p3" hidden aria-label="Mengenal diagram lingkaran">
+  <header class="page-head">
+    <span class="eyebrow">Halaman 4 · Mengenal Diagram Lingkaran</span>
+    <h2>Satu lingkaran, banyak bagian</h2>
+    <p class="lead">Diagram lingkaran menunjukkan perbandingan bagian-bagian terhadap keseluruhan data. Satu lingkaran penuh sama dengan 360°.</p>
+  </header>
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-host" style="max-width:420px;margin:0 auto"><svg class="chart" id="pie4" role="group" aria-label="Diagram lingkaran makanan favorit"></svg></div>
+      <ul class="lg-list" id="lg4"></ul>
+      <div class="chart-actions"><button class="btn btn-sm" id="b4-replay" type="button">Putar ulang animasi</button></div>
+    </div>
+    <div class="card">
+      <div class="stepper-head"><h3 id="st4-title">Langkah 1</h3><div class="sdots" id="st4-dots" aria-hidden="true"></div></div>
+      <div id="st4-body" aria-live="polite"></div>
+      <div class="step-actions">
+        <button class="btn btn-sm" id="st4-prev" type="button">Langkah sebelumnya</button>
+        <button class="btn btn-sm btn-primary" id="st4-next" type="button">Langkah berikutnya</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN 5 -->
+<section class="page" id="p4" hidden aria-label="Diagram lingkaran interaktif">
+  <header class="page-head">
+    <span class="eyebrow">Halaman 5 · Diagram Lingkaran Interaktif</span>
+    <h2>Klik sektornya</h2>
+    <p class="lead">Pilih sebuah sektor untuk melihat jumlah, persentase, dan besar sudutnya. Ubah data di sebelah kanan, lalu lihat semuanya dihitung ulang.</p>
+  </header>
+  <div class="grid-2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="seg" id="seg5" role="group" aria-label="Tampilan nilai">
+          <button type="button" data-v="freq" aria-pressed="true">Frekuensi</button>
+          <button type="button" data-v="pct" aria-pressed="false">Persentase</button>
+          <button type="button" data-v="ang" aria-pressed="false">Besar Sudut</button>
+        </div>
+      </div>
+      <div class="chart-host" style="max-width:420px;margin:0 auto"><svg class="chart" id="pie5" role="group" aria-label="Diagram lingkaran interaktif"></svg></div>
+      <ul class="lg-list" id="lg5"></ul>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>Rincian sektor</h3>
+        <div id="info5" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h3>Ubah datanya</h3>
+        <div id="ed5"></div>
+        <div class="ed-tools"><button class="btn btn-sm" id="b5-reset" type="button">Kembalikan data awal</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN 6 -->
+<section class="page" id="p5" hidden aria-label="Perbandingan diagram">
+  <header class="page-head">
+    <span class="eyebrow">Halaman 6 · Perbandingan</span>
+    <h2>Batang atau lingkaran?</h2>
+    <p class="lead">Dua diagram ini memakai data yang sama. Pilih tampilan, lalu perhatikan informasi apa yang paling mudah dibaca.</p>
+  </header>
+  <div class="seg" id="seg6" role="group" aria-label="Pilih diagram">
+    <button type="button" data-v="bar" aria-pressed="false">Lihat Diagram Batang</button>
+    <button type="button" data-v="pie" aria-pressed="false">Lihat Diagram Lingkaran</button>
+    <button type="button" data-v="both" aria-pressed="true">Bandingkan Keduanya</button>
+  </div>
+  <div class="grid-2" id="grid6" style="margin-top:18px">
+    <div class="card" id="c6bar"><div class="chart-host"><svg class="chart" id="bar6" role="group" aria-label="Diagram batang"></svg></div></div>
+    <div class="card" id="c6pie"><div class="chart-host" style="max-width:380px;margin:0 auto"><svg class="chart" id="pie6" role="group" aria-label="Diagram lingkaran"></svg></div><ul class="lg-list" id="lg6"></ul></div>
+  </div>
+  <div class="card" id="expl6" style="margin-top:20px" aria-live="polite"></div>
+</section>
+
+<!-- HALAMAN 7 -->
+<section class="page" id="p6" hidden aria-label="Tantangan interaktif">
+  <header class="page-head">
+    <span class="eyebrow">Halaman 7 · Tantangan</span>
+    <h2>Uji kemampuanmu</h2>
+    <p class="lead">Ada 8 soal. Jawaban benar pada percobaan pertama bernilai 10, pada percobaan kedua bernilai 5. Kalau salah, baca petunjuknya lalu coba lagi.</p>
+  </header>
+  <div class="card" id="quiz"></div>
+</section>
+
+<!-- HALAMAN 8 -->
+<section class="page" id="p7" hidden aria-label="Misi akhir">
+  <header class="page-head">
+    <span class="eyebrow">Halaman 8 · Misi Akhir</span>
+    <h2>Buat diagrammu sendiri</h2>
+    <p class="lead">Data kegiatan ekstrakurikuler sudah tersedia. Pilih jenis diagram, ubah nama atau jumlahnya, lalu periksa hasil perhitungannya.</p>
+  </header>
+  <div class="grid-2">
+    <div class="stack">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="seg" id="seg8" role="group" aria-label="Jenis diagram">
+            <button type="button" data-v="bar" aria-pressed="false">Diagram Batang</button>
+            <button type="button" data-v="pie" aria-pressed="false">Diagram Lingkaran</button>
+          </div>
+        </div>
+        <div class="chart-host" id="host8"><svg class="chart" id="chart8" role="group" aria-label="Diagram buatanmu"></svg></div>
+        <ul class="lg-list" id="lg8" hidden></ul>
+      </div>
+      <div class="card sum-card">
+        <h3>Ringkasan hasil</h3>
+        <div class="tbl-wrap" style="margin-top:10px"><table class="tbl" id="sum8"></table></div>
+        <div id="sum8-msg" class="note" style="margin-top:12px" aria-live="polite"></div>
+        <div class="ed-tools"><button class="btn btn-sm btn-primary" id="b8-check" type="button">Periksa total</button></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>Ubah datanya</h3>
+        <p class="muted">Ketik nama kegiatan dan jumlah siswanya.</p>
+        <div id="ed8"></div>
+        <div class="ed-tools">
+          <button class="btn btn-sm" id="b8-add" type="button">Tambah kategori</button>
+          <button class="btn btn-sm" id="b8-reset" type="button">Kembalikan data awal</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Daftar misi</h3>
+        <ul class="missions" id="missions"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN 9 -->
+<section class="page" id="p8" hidden aria-label="Refleksi dan penutup">
+  <header class="page-head">
+    <span class="eyebrow">Halaman 9 · Penutup</span>
+    <h2>Rangkuman petualanganmu</h2>
+    <p class="lead" id="end-score"></p>
+  </header>
+  <ul class="sum-list">
+    <li><span class="k">1</span><b>Data</b><span>Data adalah fakta yang dikumpulkan. Data dapat disajikan dengan tabel, diagram batang, atau diagram lingkaran.</span></li>
+    <li><span class="k">2</span><b>Bagian diagram batang</b><span>Judul, sumbu mendatar (kategori), sumbu tegak (jumlah), skala, dan batang beserta labelnya.</span></li>
+    <li><span class="k">3</span><b>Membaca diagram batang</b><span>Bandingkan tinggi batang. Selisih dua kategori didapat dengan mengurangkan nilainya.</span></li>
+    <li><span class="k">4</span><b>Persentase dan sudut</b><span>Persentase = (f ÷ jumlah) × 100%. Sudut = (f ÷ jumlah) × 360°.</span></li>
+    <li><span class="k">5</span><b>Batang dan lingkaran</b><span>Batang memudahkan membandingkan jumlah antarkategori. Lingkaran menunjukkan bagian terhadap keseluruhan.</span></li>
+  </ul>
+  <div class="card" style="margin-top:20px">
+    <h3>Apa yang kamu pelajari hari ini?</h3>
+    <p class="muted">Tulis dengan kata-katamu sendiri.</p>
+    <label class="sr" for="reflect">Refleksi belajar</label>
+    <textarea id="reflect" placeholder="Hari ini aku belajar bahwa..."></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-sm btn-primary" id="b9-save" type="button">Simpan refleksi</button>
+      <span id="b9-msg" class="muted" role="status"></span>
+    </div>
+  </div>
+  <div class="row" style="margin-top:20px">
+    <button class="btn btn-lg" id="b9-again" type="button">Ulangi Materi</button>
+    <button class="btn btn-lg btn-sun" id="b9-quiz" type="button">Kerjakan Kuis Lagi</button>
+  </div>
+</section>
+
+</main>
+
+<nav class="navbar" id="navbar" aria-label="Navigasi halaman" hidden>
+  <div class="nav-in">
+    <button class="btn btn-sm" id="n-prev" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Kembali</button>
+    <button class="btn btn-sm" id="n-home" type="button" aria-label="Beranda" title="Beranda"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span class="t-opt">Beranda</span></button>
+    <button class="btn btn-sm" id="n-replay" type="button" aria-label="Ulangi kegiatan di halaman ini" title="Ulangi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="t-opt">Ulangi</span></button>
+    <div class="grow"></div>
+    <div class="dots" id="dots" role="group" aria-label="Pilih halaman"></div>
+    <button class="btn btn-sm btn-primary" id="n-next" type="button">Lanjut<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</nav>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head"><h2 id="modal-title" style="font-size:1.6rem"></h2><button class="btn btn-sm" id="modal-x" type="button">Tutup</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div id="wipe" hidden aria-hidden="true">Ayo mulai!</div>
+<div id="fx" aria-hidden="true"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Utilitas ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d) => {
+  d = d == null ? 1 : d;
+  try { return new Intl.NumberFormat('id-ID', {maximumFractionDigits: d}).format(n); }
+  catch (e) { return String(Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).replace('.', ','); }
+};
+const sum = d => d.reduce((a, x) => a + x.v, 0);
+const pctOf = (v, t) => t ? v * 100 / t : 0;
+const angOf = (v, t) => t ? v * 360 / t : 0;
+const clone = a => a.map(x => ({n: x.n, v: x.v}));
+const rad = d => d * Math.PI / 180;
+const COLORS = Array.from({length: 8}, (_, i) => 'var(--c' + (i + 1) + ')');
+const ICON_STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" style="fill:var(--sun);stroke:var(--edge);stroke-width:1.6;stroke-linejoin:round"/></svg>';
+
+const BASE = [['Bakso', 8], ['Mi Ayam', 6], ['Nasi Goreng', 5], ['Soto', 4], ['Sate', 2]].map(([n, v]) => ({n, v}));
+const CLUB = [['Futsal', 12], ['Pramuka', 10], ['Musik', 8], ['Tari', 6], ['PMR', 4]].map(([n, v]) => ({n, v}));
+const SPORT = [['Futsal', 14], ['Bulu Tangkis', 9], ['Renang', 6], ['Basket', 11]].map(([n, v]) => ({n, v}));
+const food = clone(BASE);
+const club = clone(CLUB);
+const FOODSCALE = {step: 2, top: 16};
+
+const PAGES = 9;
+const S = {page: 0, visited: new Set([0]), points: 0, busy: false};
+const onEnter = {}, onReplay = {}, onLeave = {}, redraw = {};
+
+/* ---------- Diagram batang ---------- */
+function niceScale(max) {
+  const step = max <= 10 ? 2 : max <= 20 ? 5 : max <= 50 ? 10 : 20;
+  return {step, top: Math.max(step, Math.ceil(max / step) * step)};
+}
+function splitName(name, band) {
+  const s = String(name);
+  if (!s.includes(' ') || s.length * 7.2 <= band - 4) return [s];
+  const parts = s.split(' ');
+  let best = 1, bd = 1e9;
+  for (let k = 1; k < parts.length; k++) {
+    const d = Math.abs(parts.slice(0, k).join(' ').length - parts.slice(k).join(' ').length);
+    if (d < bd) { bd = d; best = k; }
+  }
+  return [parts.slice(0, best).join(' '), parts.slice(best).join(' ')];
+}
+function hostWidth(svg, lo, hi) {
+  const h = svg.parentElement;
+  const w = h ? h.clientWidth : 0;
+  return Math.max(lo, Math.min(hi, w || hi));
+}
+function renderBar(svg, data, o) {
+  o = o || {};
+  const W = hostWidth(svg, 280, 720);
+  const H = Math.max(250, Math.min(400, Math.round(W * 0.62)));
+  const m = {l: W < 420 ? 40 : 54, r: 14, t: 42, b: 66};
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = Math.max(0, ...data.map(d => d.v));
+  const sc = o.scale || niceScale(max);
+  const y = v => m.t + ih - Math.min(v, sc.top) / sc.top * ih;
+  const n = Math.max(1, data.length), band = iw / n, bw = Math.min(76, band * 0.64);
+  const allLines = data.map(d => splitName(d.n, band));
+  const maxLen = Math.max(1, ...allLines.map(l => Math.max(...l.map(x => x.length))));
+  const fs = Math.max(10, Math.min(13.5, (band - 4) / (maxLen * 0.6)));
+  let s = '';
+  s += '<text x="' + (W / 2) + '" y="20" class="ch-title">' + esc(o.title || '') + '</text>';
+  for (let t = 0; t <= sc.top; t += sc.step) {
+    const yy = y(t);
+    s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" class="' + (t === 0 ? 'ch-axis' : 'ch-grid') + '"/>';
+    s += '<text x="' + (m.l - 8) + '" y="' + (yy + 4) + '" text-anchor="end" class="ch-tick">' + t + '</text>';
+  }
+  s += '<line x1="' + m.l + '" x2="' + m.l + '" y1="' + m.t + '" y2="' + (m.t + ih) + '" class="ch-axis"/>';
+  s += '<text transform="rotate(-90)" x="' + (-(m.t + ih / 2)) + '" y="12" class="ch-axis-title">' + esc(o.yLabel || 'Jumlah siswa') + '</text>';
+  s += '<text x="' + (m.l + iw / 2) + '" y="' + (H - 6) + '" class="ch-axis-title">' + esc(o.xLabel || 'Kategori') + '</text>';
+  data.forEach((d, i) => {
+    const x = m.l + band * i + (band - bw) / 2, yy = y(d.v), h = Math.max(0, m.t + ih - yy), cx = x + bw / 2;
+    const dl = (i * 0.16).toFixed(2) + 's';
+    const sel = o.selected === i ? ' is-sel' : '';
+    const live = o.interactive === false ? '' : ' tabindex="0" role="button"';
+    s += '<g class="bar' + sel + '" data-i="' + i + '"' + live + ' aria-label="' + esc(d.n) + ': ' + d.v + ' siswa">';
+    s += '<rect class="bar-rect' + (o.animate ? ' grow' : '') + '" x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="8" style="fill:' + COLORS[i % 8] + ';--delay:' + dl + '"/>';
+    s += '<text class="bar-val' + (o.animate ? ' pop' : '') + '" x="' + cx.toFixed(1) + '" y="' + (yy - 8).toFixed(1) + '" style="--delay:' + dl + '">' + d.v + '</text>';
+    const ls = allLines[i];
+    s += '<text class="bar-cat" x="' + cx.toFixed(1) + '" y="' + (m.t + ih + 20) + '" style="font-size:' + fs.toFixed(1) + 'px">';
+    ls.forEach((ln, k) => { s += '<tspan x="' + cx.toFixed(1) + '" dy="' + (k ? '1.15em' : '0') + '">' + esc(ln) + '</tspan>'; });
+    s += '</text></g>';
+  });
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = s;
+}
+function markBar(svg, sel) {
+  $$('.bar', svg).forEach(g => g.classList.toggle('is-sel', +g.dataset.i === sel));
+}
+
+/* ---------- Diagram lingkaran ---------- */
+function valText(d, t, mode) {
+  if (mode === 'pct') return fmt(pctOf(d.v, t)) + '%';
+  if (mode === 'ang') return fmt(angOf(d.v, t)) + '°';
+  return d.v + ' siswa';
+}
+function renderPie(svg, data, o) {
+  o = o || {};
+  const size = hostWidth(svg, 260, 420);
+  const cx = size / 2, cy = size / 2, r = size / 2 - 16;
+  const total = sum(data);
+  svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+  if (!total) {
+    svg.innerHTML = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke-dasharray="8 8" class="ch-axis"/><text x="' + cx + '" y="' + (cy + 5) + '" class="ch-title">Isi data dulu</text>';
+    return;
+  }
+  const limit = o.limit == null ? 360 : o.limit;
+  const P = a => [cx + r * Math.sin(rad(a)), cy - r * Math.cos(rad(a))];
+  let a0 = 0, s = '';
+  data.forEach((d, i) => {
+    if (d.v <= 0) return;
+    const sweep = d.v * 360 / total, a1 = a0 + sweep, e = Math.min(a1, limit);
+    if (e > a0 + 0.01) {
+      const mid = (a0 + a1) / 2, dx = Math.sin(rad(mid)), dy = -Math.cos(rad(mid));
+      const col = COLORS[i % 8];
+      s += '<g class="slice" data-i="' + i + '" data-dx="' + dx.toFixed(4) + '" data-dy="' + dy.toFixed(4) + '" tabindex="0" role="button" aria-label="' + esc(d.n) + ': ' + d.v + ' siswa, ' + fmt(pctOf(d.v, total)) + ' persen, ' + fmt(angOf(d.v, total)) + ' derajat">';
+      if (sweep >= 359.99) {
+        s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill:' + col + '"/>';
+      } else {
+        const p0 = P(a0), p1 = P(e), large = (e - a0) > 180 ? 1 : 0;
+        s += '<path d="M' + cx + ' ' + cy + ' L' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' Z" style="fill:' + col + '"/>';
+      }
+      if (e >= a1 - 0.01 && sweep >= 20 && o.labels !== false) {
+        const lr = r * (sweep >= 359.99 ? 0.0 : 0.64);
+        const tx = cx + lr * Math.sin(rad(mid)), ty = cy - lr * Math.cos(rad(mid)) + 5;
+        const label = o.mode === 'pct' ? fmt(pctOf(d.v, total)) + '%' : o.mode === 'ang' ? fmt(angOf(d.v, total)) + '°' : String(d.v);
+        s += '<text class="pie-lbl" x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '">' + label + '</text>';
+      }
+      s += '</g>';
+    }
+    a0 = a1;
+  });
+  svg.innerHTML = s;
+  if (o.selected !== undefined) applyPieSel(svg, o.selected);
+}
+function applyPieSel(svg, sel) {
+  $$('.slice', svg).forEach(g => {
+    const i = +g.dataset.i, on = sel === 'all' || sel === i, k = sel === 'all' ? 10 : 12;
+    g.style.transform = on ? 'translate(' + (+g.dataset.dx * k).toFixed(2) + 'px,' + (+g.dataset.dy * k).toFixed(2) + 'px)' : '';
+    g.classList.toggle('is-sel', sel === i);
+  });
+}
+function legendHTML(data, mode, sel, plain) {
+  const t = sum(data);
+  return data.map((d, i) => {
+    const inner = '<span class="dot" style="background:' + COLORS[i % 8] + '"></span><span>' + esc(d.n) + '</span><span class="lg-v">' + valText(d, t, mode) + '</span>';
+    if (plain) return '<li><span class="lg" style="cursor:default">' + inner + '</span></li>';
+    return '<li><button type="button" class="lg' + (sel === i ? ' is-sel' : '') + '" data-i="' + i + '" aria-pressed="' + (sel === i) + '">' + inner + '</button></li>';
+  }).join('');
+}
+function markLegend(ul, sel) {
+  $$('.lg', ul).forEach(b => { const on = +b.dataset.i === sel; b.classList.toggle('is-sel', on); b.setAttribute('aria-pressed', on); });
+}
+function bindChartKeys(svg, selector, fn) {
+  svg.addEventListener('click', e => { const g = e.target.closest(selector); if (g && svg.contains(g)) fn(+g.dataset.i); });
+  svg.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const g = e.target.closest(selector);
+    if (g) { e.preventDefault(); fn(+g.dataset.i); }
+  });
+}
+
+/* ---------- Pengubah data ---------- */
+function buildEditor(host, data, o) {
+  host.innerHTML = data.map((d, i) => {
+    const nm = o.nameEdit
+      ? '<input class="ed-name" id="' + o.id + '-n' + i + '" type="text" maxlength="14" value="' + esc(d.n) + '" aria-label="Nama kategori ' + (i + 1) + '">'
+      : '<label class="ed-label" for="' + o.id + '-r' + i + '">' + esc(d.n) + '</label>';
+    const ctl = o.slider
+      ? '<input class="ed-range" id="' + o.id + '-r' + i + '" type="range" min="0" max="' + o.max + '" value="' + d.v + '" aria-label="Jumlah siswa ' + esc(d.n) + '">'
+      : '<input class="ed-num" id="' + o.id + '-r' + i + '" type="number" inputmode="numeric" min="0" max="' + o.max + '" value="' + d.v + '" aria-label="Jumlah siswa ' + esc(d.n) + '">';
+    const tail = o.removable
+      ? '<button class="ed-del" type="button" data-act="del" aria-label="Hapus ' + esc(d.n) + '"' + (data.length <= 2 ? ' disabled' : '') + '>×</button>'
+      : '<output class="ed-val" for="' + o.id + '-r' + i + '">' + d.v + '</output>';
+    return '<div class="ed-row" data-i="' + i + '"><span class="dot" style="background:' + COLORS[i % 8] + '"></span>' + nm +
+      tail + '<div class="ed-ctl"><button class="ed-btn" type="button" data-act="dec" aria-label="Kurangi ' + esc(d.n) + '">−</button>' + ctl +
+      '<button class="ed-btn" type="button" data-act="inc" aria-label="Tambah ' + esc(d.n) + '">+</button></div></div>';
+  }).join('');
+  const clamp = v => Math.max(0, Math.min(o.max, v));
+  const sync = (row, i) => {
+    const inp = $('.ed-range,.ed-num', row);
+    if (inp) inp.value = data[i].v;
+    const out = $('.ed-val', row);
+    if (out) out.textContent = data[i].v;
+  };
+  host.onclick = e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const row = b.closest('.ed-row'), i = +row.dataset.i, act = b.dataset.act;
+    if (act === 'del') { if (data.length > 2) { data.splice(i, 1); o.onStructure && o.onStructure(); } return; }
+    data[i].v = clamp(data[i].v + (act === 'inc' ? 1 : -1));
+    sync(row, i);
+    o.onChange && o.onChange(i, 'value');
+  };
+  host.oninput = e => {
+    const row = e.target.closest('.ed-row');
+    if (!row) return;
+    const i = +row.dataset.i;
+    if (e.target.classList.contains('ed-name')) {
+      data[i].n = e.target.value.trim() || ('Kategori ' + (i + 1));
+      o.onChange && o.onChange(i, 'name');
+    } else if (e.target.classList.contains('ed-range') || e.target.classList.contains('ed-num')) {
+      const v = parseInt(e.target.value, 10);
+      data[i].v = clamp(isNaN(v) ? 0 : v);
+      const out = $('.ed-val', row);
+      if (out) out.textContent = data[i].v;
+      o.onChange && o.onChange(i, 'value');
+    }
+  };
+  host.onchange = e => {
+    if (e.target.classList.contains('ed-num')) {
+      const row = e.target.closest('.ed-row');
+      sync(row, +row.dataset.i);
+    }
+  };
+}
+
+/* ---------- Pertanyaan interaktif ---------- */
+function buildQuestion(spec) {
+  const el = document.createElement('div');
+  el.className = 'q';
+  let tries = 0, done = false;
+  el.innerHTML = '<p class="q-text">' + spec.text + '</p><div class="q-ans"></div><div class="q-fb" role="status" aria-live="polite"></div>';
+  const ans = $('.q-ans', el), fb = $('.q-fb', el);
+  const parseNum = v => parseFloat(String(v).replace(',', '.'));
+  const txt = x => (typeof x === 'function' ? x() : (x || ''));
+  function lock() { $$('button,input', ans).forEach(x => { x.disabled = true; }); }
+  function say(ok, html) { fb.className = 'q-fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = html; }
+  function judge(val, node) {
+    tries++;
+    if (spec.check(val)) {
+      done = true; lock();
+      if (node && node.classList) node.classList.add('right');
+      say(true, ICON_STAR + '<strong>Benar!</strong> ' + txt(spec.explain));
+      if (spec.celebrate) confetti();
+      spec.onDone && spec.onDone({ok: true, tries});
+    } else if (spec.maxTries && tries >= spec.maxTries) {
+      done = true; lock();
+      if (spec.type === 'choice') $$('.opt', ans).forEach(b => { if (spec.check(b.dataset.v)) b.classList.add('right'); });
+      say(false, '<strong>Belum tepat.</strong> Ini langkah penyelesaiannya: ' + txt(spec.explain));
+      spec.onDone && spec.onDone({ok: false, tries});
+    } else {
+      if (node && node.classList && spec.type === 'choice') { node.classList.add('wrong'); node.disabled = true; }
+      say(false, '<strong>Belum tepat.</strong> Petunjuk: ' + txt(spec.hint) + ' Coba lagi!');
+    }
+  }
+  function build() {
+    tries = 0; done = false; fb.className = 'q-fb'; fb.innerHTML = '';
+    if (spec.type === 'choice') {
+      const opts = typeof spec.options === 'function' ? spec.options() : spec.options;
+      ans.innerHTML = '<div class="opts">' + opts.map(o => '<button type="button" class="opt" data-v="' + esc(o) + '"><span>' + esc(o) + '</span></button>').join('') + '</div>';
+      $$('.opt', ans).forEach(b => b.addEventListener('click', () => { if (!done) judge(b.dataset.v, b); }));
+    } else {
+      const id = 'qi' + Math.random().toString(36).slice(2, 8);
+      ans.innerHTML = '<div class="numrow"><label class="sr" for="' + id + '">Jawabanmu</label><input id="' + id + '" type="text" inputmode="decimal" placeholder="Tulis angka"><button type="button" class="btn btn-sm btn-primary">Periksa</button></div>';
+      const inp = $('input', ans), btn = $('button', ans);
+      const go = () => {
+        if (done) return;
+        const v = parseNum(inp.value);
+        if (isNaN(v)) { say(false, 'Tulis jawabanmu dalam bentuk angka dulu.'); return; }
+        judge(v, null);
+      };
+      btn.addEventListener('click', go);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    }
+  }
+  build();
+  return {el, reset: build, resetIfDone: () => { if (done) build(); }};
+}
+
+/* ---------- Efek, modal, navigasi ---------- */
+function confetti() {
+  if (RM) return;
+  const fx = $('#fx'), cols = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6'];
+  for (let i = 0; i < 38; i++) {
+    const p = document.createElement('i');
+    p.style.cssText = 'left:' + (Math.random() * 100).toFixed(1) + '%;background:var(' + cols[i % 6] + ');--dx:' + (Math.random() * 160 - 80).toFixed(0) + 'px;--rot:' + (Math.random() * 720 - 360).toFixed(0) + 'deg;animation-delay:' + (Math.random() * 0.25).toFixed(2) + 's;width:' + (6 + Math.random() * 6).toFixed(0) + 'px;height:' + (8 + Math.random() * 8).toFixed(0) + 'px';
+    fx.appendChild(p);
+  }
+  setTimeout(() => { fx.innerHTML = ''; }, 2400);
+}
+let modalTrigger = null;
+function openModal(title, html, trigger) {
+  modalTrigger = trigger || null;
+  $('#modal-title').textContent = title;
+  $('#modal-body').innerHTML = html;
+  $('#modal').hidden = false;
+  $('#modal-x').focus();
+}
+function closeModal() {
+  $('#modal').hidden = true;
+  if (modalTrigger) modalTrigger.focus();
+}
+$('#modal-x').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => {
+  if ($('#modal').hidden) return;
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Tab') {
+    const f = $$('#modal button, #modal a, #modal input').filter(x => !x.disabled);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+const sections = $$('.page');
+function updateChrome() {
+  const i = S.page;
+  $('#navbar').hidden = i === 0;
+  const pctDone = Math.round(S.visited.size / PAGES * 100);
+  $('#prog-fill').style.width = pctDone + '%';
+  $('#prog').setAttribute('aria-valuenow', pctDone);
+  $('#prog-txt').textContent = 'Halaman ' + (i + 1) + '/' + PAGES;
+  $('#score-n').textContent = S.points;
+  $('#n-next').disabled = i === PAGES - 1;
+  $$('#dots button').forEach((b, k) => {
+    if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    b.classList.toggle('done', S.visited.has(k) && k !== i);
+  });
+}
+function wipe(origin, cb) {
+  const w = $('#wipe');
+  if (!w.animate) { cb(); return; }
+  const r = origin ? origin.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const big = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  w.hidden = false;
+  const a = w.animate([{clipPath: 'circle(0px at ' + x + 'px ' + y + 'px)'}, {clipPath: 'circle(' + big + 'px at ' + x + 'px ' + y + 'px)'}], {duration: 520, easing: 'ease-in', fill: 'forwards'});
+  a.onfinish = () => {
+    cb();
+    const b = w.animate([{opacity: 1}, {opacity: 0}], {duration: 420, fill: 'forwards'});
+    b.onfinish = () => { w.getAnimations().forEach(x2 => x2.cancel()); w.hidden = true; S.busy = false; };
+  };
+}
+function go(i, o) {
+  o = o || {};
+  if (S.busy) return;
+  i = Math.max(0, Math.min(PAGES - 1, i));
+  const from = S.page;
+  const swap = () => {
+    if (onLeave[from]) onLeave[from]();
+    sections.forEach((p, k) => { p.hidden = k !== i; p.classList.remove('enter-fwd', 'enter-back'); });
+    S.page = i; S.visited.add(i);
+    const p = sections[i];
+    void p.offsetWidth;
+    p.classList.add(i >= from ? 'enter-fwd' : 'enter-back');
+    updateChrome();
+    window.scrollTo(0, 0);
+    if (onEnter[i]) onEnter[i]();
+    const h = $('h1,h2', p);
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); }
+  };
+  if (o.wipe && !RM) { S.busy = true; wipe(o.origin, swap); } else swap();
+}
+$('#n-prev').addEventListener('click', () => go(S.page - 1));
+$('#n-next').addEventListener('click', () => go(S.page + 1));
+$('#n-home').addEventListener('click', () => go(0));
+$('#brand').addEventListener('click', () => go(0));
+$('#n-replay').addEventListener('click', () => { if (onReplay[S.page]) onReplay[S.page](); });
+$('#dots').innerHTML = Array.from({length: PAGES}, (_, k) => '<button type="button" aria-label="Halaman ' + (k + 1) + '" data-k="' + k + '"></button>').join('');
+$('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.k); });
+function bindSeg(seg, fn) {
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    setSeg(seg, b.dataset.v);
+    fn(b.dataset.v);
+  });
+}
+function setSeg(seg, v) { $$('button', seg).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+let resizeT = 0, lastW = window.innerWidth;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    if (redraw[S.page]) redraw[S.page]();
+  }, 150);
+});
+
+/* ---------- Halaman 1 ---------- */
+(function heroInit() {
+  const bars = $('#hero-bars'), pie = $('#hero-pie');
+  const vals = BASE.map(d => d.v), tot = 25;
+  let b = '';
+  vals.forEach((v, i) => {
+    const h = v * 18, x = 184 + i * 44, top = 320 - h, cx = x + 18, d = (i * 0.25).toFixed(2);
+    b += '<g><rect class="hb-r" x="' + x + '" y="' + top + '" width="36" height="' + h + '" rx="7" style="fill:' + COLORS[i] + ';stroke:var(--edge);stroke-width:2.5;--d:' + d + 's"/>';
+    b += '<g class="hb-chip" style="--h:' + h + 'px;--d:' + d + 's"><rect x="' + (cx - 15) + '" y="' + (top - 30) + '" width="30" height="24" rx="8" style="fill:var(--surface);stroke:var(--edge);stroke-width:2.5"/><text x="' + cx + '" y="' + (top - 12) + '" class="hero-cap" style="text-anchor:middle">' + v + '</text></g></g>';
+  });
+  bars.innerHTML = b;
+  let cum = 0, p = '';
+  vals.forEach((v, i) => {
+    const pc = v * 100 / tot;
+    p += '<circle class="hp" cx="440" cy="130" r="40" pathLength="100" transform="rotate(-90 440 130)" style="stroke:' + COLORS[i] + ';--p:' + pc + ';--q:' + (100 - pc) + ';stroke-dashoffset:' + (-cum) + ';--d:' + (i * 0.2).toFixed(2) + 's"/>';
+    cum += pc;
+  });
+  p += '<text x="440" y="132" class="hero-total">25</text><text x="440" y="148" class="hero-unit">siswa</text>';
+  pie.innerHTML = p;
+})();
+$('#btn-start').addEventListener('click', e => go(1, {wipe: true, origin: e.currentTarget}));
+$('#btn-help').addEventListener('click', e => openModal('Petunjuk Penggunaan',
+  '<ol class="steps-list">' +
+  '<li>Tekan <b>Lanjut</b> dan <b>Kembali</b> di bagian bawah layar untuk pindah halaman.</li>' +
+  '<li>Klik baris tabel, batang, atau sektor lingkaran untuk melihat rinciannya.</li>' +
+  '<li>Geser penggeser atau tekan + dan − untuk mengubah data. Diagram ikut berubah.</li>' +
+  '<li>Jawab pertanyaan. Kalau salah, baca petunjuknya lalu coba lagi.</li>' +
+  '<li><b>Ulangi</b> mengulang kegiatan di halaman yang sedang dibuka. <b>Beranda</b> membawamu kembali ke halaman awal.</li>' +
+  '</ol>', e.currentTarget));
+$('#btn-goals').addEventListener('click', e => {
+  const ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
+  const g = ['Memahami pengertian data dan cara menyajikannya.', 'Membaca dan menafsirkan informasi dari tabel data.', 'Membuat dan membaca diagram batang.', 'Membuat dan membaca diagram lingkaran.', 'Menghitung jumlah seluruh data dan besar sudut pada diagram lingkaran.', 'Membandingkan informasi dan menarik kesimpulan dari diagram.', 'Menyelesaikan soal kontekstual tentang data dan diagram.'];
+  openModal('Tujuan Pembelajaran', '<p class="muted" style="margin-bottom:12px">Setelah belajar di sini, kamu mampu:</p><ul class="goal-list">' + g.map(t => '<li>' + ck + '<span>' + t + '</span></li>').join('') + '</ul>', e.currentTarget);
+});
+
+/* ---------- Halaman 2 ---------- */
+(function initP2() {
+  const tb = $('#t2 tbody'), info = $('#t2-info');
+  tb.innerHTML = BASE.map((d, i) => '<tr data-i="' + i + '"><td><button type="button" class="row-btn" data-i="' + i + '" aria-pressed="false"><span class="dot" style="background:' + COLORS[i] + '"></span>' + esc(d.n) + '</button></td><td class="num">' + d.v + '</td></tr>').join('');
+  function pick(i) {
+    const d = BASE[i];
+    $$('tr', tb).forEach(r => r.classList.toggle('is-sel', +r.dataset.i === i));
+    $$('.row-btn', tb).forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
+    const person = '<svg class="ppl" viewBox="0 0 20 26" aria-hidden="true" style="fill:' + COLORS[i] + ';stroke:var(--edge);stroke-width:1.5"><circle cx="10" cy="7" r="5"/><path d="M2 24c0-6 3-9.5 8-9.5s8 3.5 8 9.5z"/></svg>';
+    info.innerHTML = '<p><b>' + d.v + ' siswa</b> memilih <b>' + esc(d.n) + '</b> sebagai makanan favorit.</p><div class="ppl-row" aria-hidden="true">' + person.repeat(d.v) + '</div>';
+  }
+  tb.addEventListener('click', e => { const r = e.target.closest('tr'); if (r) pick(+r.dataset.i); });
+  const q = buildQuestion({
+    type: 'choice', text: 'Makanan apa yang paling banyak disukai siswa?',
+    options: BASE.map(d => d.n),
+    check: v => v === 'Bakso',
+    hint: 'Bandingkan angka pada kolom Jumlah Siswa. Cari angka yang paling besar.',
+    explain: 'Bakso dipilih 8 siswa. Angka itu lebih besar daripada kategori lain.'
+  });
+  $('#q2host').appendChild(q.el);
+  onEnter[1] = () => { if (!$('#t2 tr.is-sel')) pick(0); };
+  onReplay[1] = () => { q.reset(); pick(0); };
+  pick(0);
+})();
+
+/* ---------- Halaman 3 ---------- */
+(function initP3() {
+  const svg = $('#bar3'), ro = $('#ro3');
+  let sel = null;
+  const setRead = () => {
+    ro.innerHTML = sel == null ? 'Klik sebuah batang untuk melihat nilainya.' : '<b>' + esc(food[sel].n) + '</b>: ' + food[sel].v + ' siswa';
+  };
+  function draw(animate) {
+    renderBar(svg, food, {title: 'Makanan Favorit Siswa Kelas VII', scale: FOODSCALE, selected: sel, animate: !!animate});
+    setRead();
+  }
+  bindChartKeys(svg, '.bar', i => { sel = i; markBar(svg, sel); setRead(); });
+  const val = n => food.find(d => d.n === n).v;
+  const names = pred => food.filter(pred).map(d => d.n).join(' dan ');
+  const mx = () => Math.max(...food.map(d => d.v)), mn = () => Math.min(...food.map(d => d.v));
+  /* penjelasan mengikuti data terbaru */
+  const specs = [
+    () => 'Batang paling tinggi adalah <b>' + names(d => d.v === mx()) + '</b> dengan ' + mx() + ' siswa.',
+    () => 'Batang paling pendek adalah <b>' + names(d => d.v === mn()) + '</b> dengan ' + mn() + ' siswa.',
+    () => 'Bakso ' + val('Bakso') + ' siswa, sate ' + val('Sate') + ' siswa. Selisihnya ' + Math.max(val('Bakso'), val('Sate')) + ' − ' + Math.min(val('Bakso'), val('Sate')) + ' = <b>' + Math.abs(val('Bakso') - val('Sate')) + '</b> siswa.',
+    () => food.map(d => d.v).join(' + ') + ' = <b>' + sum(food) + '</b> siswa.'
+  ];
+  const host = $('#q3host');
+  const mk = [
+    {type: 'choice', text: '1. Makanan apa yang paling disukai?', options: food.map(d => d.n), check: v => val(v) === mx(), hint: () => 'Cari batang yang paling tinggi.'},
+    {type: 'choice', text: '2. Makanan apa yang paling sedikit disukai?', options: food.map(d => d.n), check: v => val(v) === mn(), hint: () => 'Cari batang yang paling pendek.'},
+    {type: 'num', text: '3. Berapa selisih siswa yang menyukai bakso dan sate?', check: v => Math.abs(v - Math.abs(val('Bakso') - val('Sate'))) < 1e-9, hint: () => 'Kurangkan nilai yang lebih besar dengan nilai yang lebih kecil.'},
+    {type: 'num', text: '4. Berapa jumlah seluruh siswa?', check: v => v === sum(food), hint: () => 'Jumlahkan semua angka di atas batang.'}
+  ];
+  const qList = mk.map((m, k) => buildQuestion({type: m.type, text: m.text, options: m.options, check: m.check, hint: m.hint, explain: specs[k]}));
+  qList.forEach(q => host.appendChild(q.el));
+  buildEditor($('#ed3'), food, {id: 'e3', max: 15, slider: true, onChange: () => { draw(false); qList.forEach(q => q.resetIfDone()); }});
+  function resetAll() {
+    food.splice(0, food.length, ...clone(BASE));
+    sel = null;
+    buildEditor($('#ed3'), food, {id: 'e3', max: 15, slider: true, onChange: () => { draw(false); qList.forEach(q => q.resetIfDone()); }});
+    qList.forEach(q => q.reset());
+    draw(true);
+  }
+  $('#b3-replay').addEventListener('click', () => draw(true));
+  $('#b3-reset').addEventListener('click', resetAll);
+  onEnter[2] = () => {
+    buildEditor($('#ed3'), food, {id: 'e3', max: 15, slider: true, onChange: () => { draw(false); qList.forEach(q => q.resetIfDone()); }});
+    draw(true);
+  };
+  onReplay[2] = resetAll;
+  redraw[2] = () => draw(false);
+})();
+
+/* ---------- Halaman 4 ---------- */
+(function initP4() {
+  const svg = $('#pie4'), lg = $('#lg4');
+  const t = sum(BASE);
+  let step = 0, sub = 1, raf = 0, sel = null, tmo = 0;
+  const TITLES = ['Langkah 1: Jumlah seluruh data', 'Langkah 2: Rumus besar sudut', 'Langkah 3: Contoh bakso', 'Langkah 4: Semua kategori'];
+  const bak = BASE[0];
+  const q4 = buildQuestion({type: 'num', text: 'Coba hitung sendiri: berapa besar sudut sektor Sate? (tulis dalam derajat)',
+    check: v => Math.abs(v - angOf(BASE[4].v, t)) < 0.05,
+    hint: 'Gunakan (2 ÷ 25) × 360°.',
+    explain: '(2 ÷ 25) × 360° = 0,08 × 360° = <b>28,8°</b>.'});
+  function pieFull() { renderPie(svg, BASE, {mode: 'freq', selected: sel}); }
+  function explode() {
+    applyPieSel(svg, 'all');
+    tmo = setTimeout(() => applyPieSel(svg, sel), 700);
+  }
+  function drawPie(animate) {
+    cancelAnimationFrame(raf); clearTimeout(tmo);
+    lg.innerHTML = legendHTML(BASE, 'freq', sel);
+    if (animate && !RM) {
+      const t0 = performance.now(), dur = 2200;
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        renderPie(svg, BASE, {limit: e * 360, labels: k >= 1, mode: 'freq'});
+        if (k < 1) raf = requestAnimationFrame(tick); else { pieFull(); explode(); }
+      };
+      raf = requestAnimationFrame(tick);
+    } else pieFull();
+  }
+  function stepBody() {
+    if (step === 0) {
+      return '<p>Jumlah seluruh data didapat dengan menjumlahkan semua frekuensi.</p><div class="eq">' +
+        BASE.map((d, i) => '<span class="term" style="--c:' + COLORS[i] + '">' + d.v + '</span>').join('<span>+</span>') +
+        '<span>=</span><span class="term res">' + t + '</span></div><p class="note">Jadi, ada <b>' + t + ' siswa</b>. Angka ' + t + ' ini menjadi satu lingkaran penuh.</p>';
+    }
+    if (step === 1) {
+      return '<p>Satu lingkaran penuh besarnya <b>360°</b>. Setiap kategori mendapat sebagian dari 360° sesuai banyak datanya.</p>' +
+        '<div class="formula" style="margin-top:12px">Besar sudut = ( <u class="f1">Frekuensi kategori</u> ÷ <u class="f2">Jumlah seluruh data</u> ) × 360°</div>' +
+        '<p style="margin-top:12px">Artinya, bagi frekuensi dengan jumlah seluruh data untuk mendapat bagian dari lingkaran. Setelah itu, kalikan hasilnya dengan 360°.</p>';
+    }
+    if (step === 2) {
+      const frac = bak.v / t;
+      const L = [
+        'Frekuensi bakso = <b>' + bak.v + '</b> siswa.',
+        'Jumlah seluruh data = <b>' + t + '</b> siswa (dari langkah 1).',
+        'Bagian bakso = ' + bak.v + ' ÷ ' + t + ' = <b>' + fmt(frac, 2) + '</b>. Artinya bakso mengisi ' + fmt(frac * 100) + '% lingkaran.',
+        'Besar sudut bakso = (' + bak.v + ' ÷ ' + t + ') × 360° = ' + fmt(frac, 2) + ' × 360° = <b>' + fmt(angOf(bak.v, t)) + '°</b>.'
+      ];
+      let h = '<ul class="calc-lines">' + L.slice(0, sub).map(x => '<li>' + x + '</li>').join('') + '</ul>';
+      if (sub < L.length) h += '<button class="btn btn-sm btn-sun" id="sub-next" type="button">Tampilkan langkah berikutnya</button>';
+      else h += '<p class="note">Sektor bakso pada diagram membentuk sudut sebesar ' + fmt(angOf(bak.v, t)) + '°.</p>';
+      return h;
+    }
+    let rows = BASE.map((d, i) => '<tr class="pick' + (sel === i ? ' is-sel' : '') + '" data-i="' + i + '"><td><span class="dot" style="background:' + COLORS[i] + ';margin-right:8px;vertical-align:-3px"></span>' + esc(d.n) + '</td><td class="num">(' + d.v + ' ÷ ' + t + ') × 360°</td><td class="num"><b>' + fmt(angOf(d.v, t)) + '°</b></td></tr>').join('');
+    const total = BASE.reduce((a, d) => a + angOf(d.v, t), 0);
+    return '<p class="muted">Klik baris untuk menyorot sektornya.</p><div class="tbl-wrap"><table class="mini-tbl" id="ang4"><thead><tr><th>Kategori</th><th class="num">Perhitungan</th><th class="num">Sudut</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td>Jumlah</td><td class="num">' + t + ' siswa</td><td class="num">' + fmt(Math.round(total * 10) / 10) + '°</td></tr></tfoot></table></div><div id="q4host" style="margin-top:14px"></div>';
+  }
+  function renderStep() {
+    $('#st4-title').textContent = TITLES[step];
+    $('#st4-dots').innerHTML = TITLES.map((_, k) => '<i class="' + (k <= step ? 'on' : '') + '"></i>').join('');
+    $('#st4-body').innerHTML = stepBody();
+    $('#st4-prev').disabled = step === 0;
+    $('#st4-next').disabled = step === TITLES.length - 1;
+    const sn = $('#sub-next');
+    if (sn) sn.addEventListener('click', () => { sub++; renderStep(); });
+    if (step === 3) $('#q4host').appendChild(q4.el);
+  }
+  function setSel(i) { sel = i; applyPieSel(svg, sel); markLegend(lg, sel); }
+  $('#st4-prev').addEventListener('click', () => { if (step > 0) { step--; if (step < 2) setSel(null); else if (step === 2) setSel(0); renderStep(); } });
+  $('#st4-next').addEventListener('click', () => {
+    if (step < TITLES.length - 1) {
+      step++;
+      if (step === 2) { sub = 1; setSel(0); } else if (step === 3) setSel(null);
+      renderStep();
+    }
+  });
+  $('#st4-body').addEventListener('click', e => {
+    const r = e.target.closest('tr.pick');
+    if (!r) return;
+    setSel(+r.dataset.i);
+    $$('#ang4 tr.pick').forEach(x => x.classList.toggle('is-sel', +x.dataset.i === sel));
+  });
+  lg.addEventListener('click', e => { const b = e.target.closest('.lg'); if (b) { setSel(+b.dataset.i); $$('#ang4 tr.pick').forEach(x => x.classList.toggle('is-sel', +x.dataset.i === sel)); } });
+  bindChartKeys(svg, '.slice', i => { setSel(i); $$('#ang4 tr.pick').forEach(x => x.classList.toggle('is-sel', +x.dataset.i === sel)); });
+  function restart() { step = 0; sub = 1; sel = null; q4.reset(); renderStep(); drawPie(true); }
+  $('#b4-replay').addEventListener('click', () => { sel = null; drawPie(true); });
+  onEnter[3] = restart;
+  onReplay[3] = restart;
+  onLeave[3] = () => { cancelAnimationFrame(raf); clearTimeout(tmo); };
+  redraw[3] = () => drawPie(false);
+})();
+
+/* ---------- Halaman 5 ---------- */
+(function initP5() {
+  const svg = $('#pie5'), lg = $('#lg5'), info = $('#info5');
+  let mode = 'freq', sel = null;
+  function infoHTML() {
+    const t = sum(food);
+    if (!t) return '<p class="note">Isi data dulu supaya diagram lingkaran muncul.</p>';
+    if (sel == null || !food[sel]) return '<p class="note">Klik salah satu sektor atau nama di bawah diagram untuk melihat rinciannya.</p>';
+    const d = food[sel];
+    return '<div class="row" style="margin-bottom:8px"><span class="dot" style="background:' + COLORS[sel % 8] + '"></span><b style="font-size:1.2rem">' + esc(d.n) + '</b></div>' +
+      '<div class="facts">' +
+      '<div class="fact' + (mode === 'freq' ? ' on' : '') + '"><small>Frekuensi</small><b>' + d.v + ' siswa</b></div>' +
+      '<div class="fact' + (mode === 'pct' ? ' on' : '') + '"><small>Persentase</small>(' + d.v + ' ÷ ' + t + ') × 100% = <b>' + fmt(pctOf(d.v, t)) + '%</b></div>' +
+      '<div class="fact' + (mode === 'ang' ? ' on' : '') + '"><small>Besar sudut</small>(' + d.v + ' ÷ ' + t + ') × 360° = <b>' + fmt(angOf(d.v, t)) + '°</b></div></div>';
+  }
+  function draw(animate) {
+    if (sel != null && sel >= food.length) sel = null;
+    renderPie(svg, food, {mode, selected: sel});
+    lg.innerHTML = legendHTML(food, mode, sel);
+    info.innerHTML = infoHTML();
+    if (animate && !RM) { svg.classList.remove('pie-in'); void svg.getBoundingClientRect(); svg.classList.add('pie-in'); }
+  }
+  function select(i) {
+    if (!food[i] || food[i].v <= 0 || !sum(food)) return;
+    sel = i;
+    applyPieSel(svg, sel); markLegend(lg, sel);
+    info.innerHTML = infoHTML();
+  }
+  bindChartKeys(svg, '.slice', select);
+  lg.addEventListener('click', e => { const b = e.target.closest('.lg'); if (b) select(+b.dataset.i); });
+  bindSeg($('#seg5'), v => { mode = v; draw(false); });
+  const edit = () => buildEditor($('#ed5'), food, {id: 'e5', max: 15, slider: true, onChange: () => draw(false)});
+  $('#b5-reset').addEventListener('click', () => { food.splice(0, food.length, ...clone(BASE)); edit(); draw(true); });
+  function enter() { edit(); draw(true); }
+  onEnter[4] = enter;
+  onReplay[4] = () => { food.splice(0, food.length, ...clone(BASE)); mode = 'freq'; sel = null; setSeg($('#seg5'), 'freq'); edit(); draw(true); };
+  redraw[4] = () => draw(false);
+})();
+
+/* ---------- Halaman 6 ---------- */
+(function initP6() {
+  let mode = 'both', sel = null;
+  const bar = $('#bar6'), pie = $('#pie6'), lg = $('#lg6');
+  function explain() {
+    const t = sum(food), box = $('#expl6');
+    if (!t) { box.innerHTML = '<p>Isi data di halaman 3 atau 5 dulu supaya kedua diagram muncul.</p>'; return; }
+    const mx = Math.max(...food.map(d => d.v)), mn = Math.min(...food.map(d => d.v));
+    const top = food.filter(d => d.v === mx).map(d => d.n).join(' dan '), low = food.filter(d => d.v === mn).map(d => d.n).join(' dan ');
+    if (mode === 'bar') {
+      box.innerHTML = '<h3>Diagram batang</h3><p style="margin-top:8px">Diagram batang memudahkan <b>perbandingan jumlah antarkategori</b>. Dari tinggi batangnya, ' + esc(top) + ' paling banyak (' + mx + ' siswa) dan ' + esc(low) + ' paling sedikit (' + mn + ' siswa). Selisihnya ' + (mx - mn) + ' siswa.</p><p style="margin-top:8px" class="muted">Nilai tiap kategori dapat dibaca tepat dari skala di sumbu tegak.</p>';
+    } else if (mode === 'pie') {
+      box.innerHTML = '<h3>Diagram lingkaran</h3><p style="margin-top:8px">Diagram lingkaran membantu menunjukkan <b>proporsi bagian terhadap keseluruhan</b>. ' + esc(top) + ' menempati ' + fmt(pctOf(mx, t)) + '% lingkaran. Seluruh sektor bersama-sama membentuk 100% atau 360°.</p><p style="margin-top:8px" class="muted">Jumlah seluruh data: ' + t + ' siswa.</p>';
+    } else {
+      box.innerHTML = '<h3>Mana yang lebih mudah dibaca?</h3><div class="tbl-wrap" style="margin-top:10px"><table class="mini-tbl"><thead><tr><th>Kalau kamu ingin...</th><th>Pakai</th></tr></thead><tbody>' +
+        '<tr><td>Membandingkan jumlah antarkategori</td><td><b>Diagram batang</b></td></tr>' +
+        '<tr><td>Membaca nilai tepat tiap kategori</td><td><b>Diagram batang</b></td></tr>' +
+        '<tr><td>Melihat bagian terhadap keseluruhan</td><td><b>Diagram lingkaran</b></td></tr>' +
+        '<tr><td>Melihat persentase tiap kategori</td><td><b>Diagram lingkaran</b></td></tr></tbody></table></div>' +
+        '<p style="margin-top:10px" class="muted">Klik batang atau sektor. Kategori yang sama akan menyala di kedua diagram.</p>';
+    }
+  }
+  function draw() {
+    $('#c6bar').hidden = mode === 'pie';
+    $('#c6pie').hidden = mode === 'bar';
+    $('#grid6').style.gridTemplateColumns = mode === 'both' ? '' : 'minmax(0,1fr)';
+    if (mode !== 'pie') renderBar(bar, food, {title: 'Makanan Favorit Siswa Kelas VII', scale: FOODSCALE, selected: sel});
+    if (mode !== 'bar') { renderPie(pie, food, {mode: 'freq', selected: sel}); lg.innerHTML = legendHTML(food, 'freq', sel); }
+    explain();
+  }
+  function choose(i) {
+    sel = i;
+    markBar(bar, sel);
+    applyPieSel(pie, sel);
+    markLegend(lg, sel);
+  }
+  bindChartKeys(bar, '.bar', choose);
+  bindChartKeys(pie, '.slice', choose);
+  lg.addEventListener('click', e => { const b = e.target.closest('.lg'); if (b) choose(+b.dataset.i); });
+  bindSeg($('#seg6'), v => { mode = v; draw(); });
+  onEnter[5] = () => { setSeg($('#seg6'), mode); draw(); };
+  onReplay[5] = () => { mode = 'both'; sel = null; setSeg($('#seg6'), 'both'); draw(); };
+  redraw[5] = draw;
+})();
+
+/* ---------- Halaman 7 (kuis) ---------- */
+(function initP7() {
+  const host = $('#quiz');
+  const QUIZ = [
+    {visual: 'bar', type: 'choice', text: 'Berdasarkan diagram batang, olahraga manakah yang paling banyak diminati?', options: ['Futsal', 'Bulu Tangkis', 'Renang', 'Basket'], answer: 'Futsal',
+      hint: 'Cari batang yang paling tinggi.', explain: 'Batang Futsal paling tinggi, yaitu 14 siswa.'},
+    {visual: 'bar', type: 'choice', text: 'Berapa selisih jumlah siswa yang menyukai Futsal dan Renang?', options: ['6 siswa', '8 siswa', '10 siswa', '20 siswa'], answer: '8 siswa',
+      hint: 'Kurangkan nilai yang lebih besar dengan nilai yang lebih kecil.', explain: 'Futsal 14 siswa, Renang 6 siswa. Selisihnya 14 − 6 = <b>8 siswa</b>.'},
+    {visual: 'bar', type: 'num', text: 'Berapa jumlah seluruh siswa yang disurvei?', answer: 40,
+      hint: 'Jumlahkan tinggi semua batang.', explain: '14 + 9 + 6 + 11 = <b>40 siswa</b>.'},
+    {visual: null, type: 'choice', text: 'Ada 20 siswa. Sebanyak 5 siswa memilih satu kategori tertentu. Berapa persentase siswa tersebut?', options: ['5%', '20%', '25%', '40%'], answer: '25%',
+      hint: 'Persentase = (5 ÷ 20) × 100%.', explain: '(5 ÷ 20) × 100% = 0,25 × 100% = <b>25%</b>.'},
+    {visual: null, type: 'num', text: 'Ada 40 siswa. Sebanyak 10 siswa memilih satu kategori. Berapa besar sudut sektornya pada diagram lingkaran (dalam derajat)?', answer: 90,
+      hint: 'Besar sudut = (10 ÷ 40) × 360°.', explain: '(10 ÷ 40) × 360° = 0,25 × 360° = <b>90°</b>.'},
+    {visual: 'pie', type: 'choice', text: 'Pada diagram lingkaran olahraga favorit, berapa besar sudut sektor Futsal?', options: ['90°', '126°', '140°', '150°'], answer: '126°',
+      hint: 'Besar sudut = (14 ÷ 40) × 360°.', explain: '(14 ÷ 40) × 360° = 0,35 × 360° = <b>126°</b>.'},
+    {visual: 'pie', type: 'choice', text: 'Berapa persentase siswa yang menyukai Basket?', options: ['11%', '25%', '27,5%', '30%'], answer: '27,5%',
+      hint: 'Persentase = (11 ÷ 40) × 100%.', explain: '(11 ÷ 40) × 100% = 0,275 × 100% = <b>27,5%</b>.'},
+    {visual: null, type: 'choice', text: 'Diagram manakah yang lebih sesuai untuk menunjukkan perbandingan bagian terhadap keseluruhan?', options: ['Diagram batang', 'Diagram lingkaran', 'Hanya tabel'], answer: 'Diagram lingkaran',
+      hint: 'Pikirkan diagram yang memakai satu lingkaran penuh sebagai 100%.', explain: 'Pada diagram lingkaran, tiap sektor adalah bagian dari keseluruhan data.'}
+  ];
+  const N = QUIZ.length, MAXP = N * 10;
+  let qi = 0, results = [], q = null, answered = false;
+  function starsHTML() {
+    return '<div class="qstars" aria-hidden="true">' + QUIZ.map((_, k) => {
+      const c = results[k] === 'first' ? 's-on' : results[k] === 'second' ? 's-half' : results[k] === 'miss' ? 's-off' : (k === qi ? 's-cur' : 's-off');
+      return '<svg viewBox="0 0 24 24"><path class="' + c + '" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    }).join('') + '</div>';
+  }
+  function drawVisual() {
+    const v = $('#qv-svg');
+    if (!v) return;
+    const spec = QUIZ[qi];
+    if (spec.visual === 'bar') renderBar(v, SPORT, {title: 'Olahraga Favorit Siswa', scale: {step: 2, top: 16}, interactive: false, xLabel: 'Olahraga'});
+    if (spec.visual === 'pie') {
+      renderPie(v, SPORT, {mode: 'freq'});
+      $('#qv-lg').innerHTML = legendHTML(SPORT, 'freq', null, true);
+    }
+  }
+  function show() {
+    if (qi >= N) { result(); return; }
+    const spec = QUIZ[qi];
+    answered = false;
+    host.innerHTML = '<div class="qhead"><b>Soal ' + (qi + 1) + ' dari ' + N + '</b>' + starsHTML() + '<span class="muted">Skor: <b>' + S.points + '</b> dari ' + MAXP + '</span></div>' +
+      (spec.visual ? '<div class="q-visual"><div class="chart-host" style="max-width:' + (spec.visual === 'pie' ? '340px' : '560px') + ';margin:0 auto"><svg class="chart" id="qv-svg" role="img" aria-label="' + (spec.visual === 'bar' ? 'Diagram batang olahraga favorit: Futsal 14, Bulu Tangkis 9, Renang 6, Basket 11' : 'Diagram lingkaran olahraga favorit dari 40 siswa') + '"></svg></div>' + (spec.visual === 'pie' ? '<ul class="lg-list" id="qv-lg" style="justify-content:center"></ul>' : '') + '</div>' : '') +
+      '<div id="qhost"></div><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn btn-primary" id="q-next" type="button" disabled>' + (qi === N - 1 ? 'Lihat hasil' : 'Soal berikutnya') + '</button></div>';
+    drawVisual();
+    q = buildQuestion({
+      type: spec.type, text: spec.text, options: spec.options, maxTries: 2, celebrate: true,
+      check: v => spec.type === 'num' ? Math.abs(v - spec.answer) < 1e-9 : v === spec.answer,
+      hint: () => spec.hint, explain: () => spec.explain,
+      onDone: ({ok, tries}) => {
+        const pts = ok ? (tries === 1 ? 10 : 5) : 0;
+        S.points += pts;
+        results[qi] = ok ? (tries === 1 ? 'first' : 'second') : 'miss';
+        answered = true;
+        $('#q-next').disabled = false;
+        $('#q-next').focus();
+        updateChrome();
+        $('.qhead', host).outerHTML = '<div class="qhead"><b>Soal ' + (qi + 1) + ' dari ' + N + '</b>' + starsHTML() + '<span class="muted">Skor: <b>' + S.points + '</b> dari ' + MAXP + '</span></div>';
+      }
+    });
+    $('#qhost').appendChild(q.el);
+    $('#q-next').addEventListener('click', () => { if (answered) { qi++; show(); window.scrollTo(0, 0); } });
+  }
+  function result() {
+    const pc = S.points / MAXP;
+    const stars = pc >= 0.8 ? 3 : pc >= 0.5 ? 2 : 1;
+    const msg = pc >= 0.8 ? 'Hebat! Kamu sudah mahir membaca dan menghitung diagram.' : pc >= 0.5 ? 'Bagus! Sedikit latihan lagi, kamu pasti makin jago.' : 'Tidak apa-apa. Ulangi materi lalu coba kuisnya lagi.';
+    host.innerHTML = '<div class="result"><h3>Kuis selesai</h3><div class="big">' + S.points + '<span style="font-size:.4em;color:var(--ink-soft)"> / ' + MAXP + '</span></div>' +
+      '<div class="stars qstars" aria-label="' + stars + ' dari 3 bintang">' + [1, 2, 3].map(k => '<svg viewBox="0 0 24 24"><path class="' + (k <= stars ? 's-on' : 's-off') + '" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" stroke-width="1.8" stroke-linejoin="round"/></svg>').join('') + '</div>' +
+      '<p>' + msg + '</p><div class="row" style="justify-content:center"><button class="btn" id="q-again" type="button">Ulangi kuis</button><button class="btn btn-primary" id="q-go" type="button">Lanjut ke Misi Akhir</button></div></div>';
+    $('#q-again').addEventListener('click', restart);
+    $('#q-go').addEventListener('click', () => go(7));
+    if (pc >= 0.5) confetti();
+  }
+  function restart() { qi = 0; results = []; S.points = 0; updateChrome(); show(); }
+  S.restartQuiz = restart;
+  S.quizDone = () => qi >= N;
+  onEnter[6] = () => { if (qi < N) drawVisual(); };
+  onReplay[6] = restart;
+  redraw[6] = drawVisual;
+  show();
+})();
+
+/* ---------- Halaman 8 ---------- */
+(function initP8() {
+  let type = 'bar', chosen = false, edited = false, checked = false, celebrated = false;
+  const svg = $('#chart8'), lg = $('#lg8');
+  function chart() {
+    const t = sum(club);
+    if (type === 'bar') {
+      lg.hidden = true;
+      renderBar(svg, club, {title: 'Kegiatan Ekstrakurikuler Siswa', xLabel: 'Ekstrakurikuler', interactive: false});
+    } else {
+      lg.hidden = false;
+      renderPie(svg, club, {mode: 'pct'});
+      lg.innerHTML = legendHTML(club, 'pct', null, true);
+    }
+    void t;
+  }
+  function summary() {
+    const t = sum(club), isPie = type === 'pie';
+    let h = '<thead><tr><th>Kategori</th><th class="num">Jumlah</th><th class="num">Persen</th>' + (isPie ? '<th class="num">Sudut</th>' : '') + '</tr></thead><tbody>';
+    club.forEach((d, i) => {
+      h += '<tr><td><span class="dot" style="background:' + COLORS[i % 8] + ';margin-right:8px;vertical-align:-3px"></span>' + esc(d.n) + '</td><td class="num">' + d.v + '</td><td class="num">' + fmt(pctOf(d.v, t)) + '%</td>' + (isPie ? '<td class="num">' + fmt(angOf(d.v, t)) + '°</td>' : '') + '</tr>';
+    });
+    h += '</tbody><tfoot><tr><td>Jumlah</td><td class="num">' + t + '</td><td class="num">' + (t ? '100%' : '0%') + '</td>' + (isPie ? '<td class="num">' + (t ? '360°' : '0°') + '</td>' : '') + '</tr></tfoot>';
+    $('#sum8').innerHTML = h;
+    if (!checked) $('#sum8-msg').innerHTML = t ? 'Tekan <b>Periksa total</b> untuk memastikan jumlah persentase dan sudutnya tepat.' : 'Isi jumlah siswa lebih dari 0 supaya diagram dan ringkasannya muncul.';
+  }
+  function missions() {
+    const items = [['Pilih jenis diagram', chosen], ['Ubah nama atau jumlah data', edited], ['Periksa total persentase dan sudut', checked]];
+    $('#missions').innerHTML = items.map(([t, ok]) => '<li class="' + (ok ? 'ok' : '') + '"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span>' + t + (ok ? ' <span class="sr">(selesai)</span>' : '') + '</span></li>').join('');
+    if (chosen && edited && checked && !celebrated) { celebrated = true; confetti(); $('#sum8-msg').innerHTML += ' <b>Misi selesai!</b>'; }
+  }
+  function refresh() { chart(); summary(); missions(); }
+  function editor() {
+    buildEditor($('#ed8'), club, {id: 'e8', max: 99, slider: false, nameEdit: true, removable: true,
+      onChange: () => { edited = true; checked = false; chart(); summary(); missions(); },
+      onStructure: () => { edited = true; checked = false; editor(); refresh(); }});
+    $('#b8-add').disabled = club.length >= 8;
+  }
+  bindSeg($('#seg8'), v => { type = v; chosen = true; refresh(); });
+  $('#b8-add').addEventListener('click', () => {
+    if (club.length >= 8) return;
+    club.push({n: 'Kegiatan ' + (club.length + 1), v: 5});
+    edited = true; checked = false; editor(); refresh();
+  });
+  $('#b8-reset').addEventListener('click', () => { club.splice(0, club.length, ...clone(CLUB)); edited = false; checked = false; celebrated = false; editor(); refresh(); });
+  $('#b8-check').addEventListener('click', () => {
+    const t = sum(club);
+    if (!t) { $('#sum8-msg').textContent = 'Isi jumlah siswa lebih dari 0 dulu.'; return; }
+    const ps = club.reduce((a, d) => a + Math.round(pctOf(d.v, t) * 10) / 10, 0);
+    const as = club.reduce((a, d) => a + Math.round(angOf(d.v, t) * 10) / 10, 0);
+    const exactP = Math.abs(ps - 100) < 0.05, exactA = Math.abs(as - 360) < 0.05;
+    checked = true;
+    $('#sum8-msg').innerHTML = '<b>Cocok!</b> Jumlah persentase = 100% dan jumlah sudut = 360°.' + (exactP && exactA ? '' : ' Angka yang dibulatkan bisa berselisih sedikit dari total karena pembulatan, itu wajar.');
+    missions();
+  });
+  onEnter[7] = () => { editor(); refresh(); };
+  onReplay[7] = () => { club.splice(0, club.length, ...clone(CLUB)); type = 'bar'; chosen = edited = checked = celebrated = false; setSeg($('#seg8'), 'none'); editor(); refresh(); };
+  redraw[7] = chart;
+  setSeg($('#seg8'), 'none');
+})();
+
+/* ---------- Halaman 9 ---------- */
+(function initP9() {
+  const ta = $('#reflect'), msg = $('#b9-msg');
+  try { const v = localStorage.getItem('petualangan-data-refleksi'); if (v) ta.value = v; } catch (e) {}
+  $('#b9-save').addEventListener('click', () => {
+    let saved = false;
+    try { localStorage.setItem('petualangan-data-refleksi', ta.value); saved = true; } catch (e) {}
+    msg.textContent = saved ? 'Refleksimu tersimpan di perangkat ini.' : 'Refleksimu belum bisa disimpan di perangkat ini, tetapi tetap tampil di layar.';
+  });
+  $('#b9-again').addEventListener('click', () => { S.visited = new Set([0]); go(1); });
+  $('#b9-quiz').addEventListener('click', () => { S.restartQuiz(); go(6); });
+  onEnter[8] = () => {
+    $('#end-score').textContent = S.points > 0 || S.quizDone()
+      ? 'Skor kuismu ' + S.points + ' dari 80. Ini rangkuman yang perlu kamu ingat.'
+      : 'Kuis belum dikerjakan. Ini rangkuman yang perlu kamu ingat.';
+  };
+  onReplay[8] = () => { S.visited = new Set([0]); go(1); };
+})();
+
+updateChrome();
+})();
+</script>
+
+</body></html>
