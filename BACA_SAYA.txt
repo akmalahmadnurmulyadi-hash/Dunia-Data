@@ -1,0 +1,22 @@
+DUNIA DATA - PORTAL APLIKASI
+
+Cara menjalankan
+1. Ekstrak file ZIP sampai selesai (jangan dibuka langsung dari dalam ZIP).
+2. Klik dua kali index.html yang berada paling luar.
+3. Pilih salah satu kartu. Tombol "Kembali ke Beranda" ada di kiri atas.
+
+Internet
+- Resto Master memerlukan internet (Tailwind, Font Awesome, Google Fonts
+  dimuat dari web, sama seperti file aslinya). Tanpa internet tampilannya rusak.
+- Aplikasi lain tetap berjalan tanpa internet; hanya font yang diganti font perangkat.
+
+Progres
+- Keluar ke beranda sama dengan menutup aplikasi: musik berhenti dan aplikasi
+  dimulai dari awal saat dibuka lagi, kecuali data yang disimpan aplikasinya sendiri.
+
+Susunan folder (jangan diubah)
+index.html                    beranda portal
+resto_master/index.html
+jelajah_data/index.html
+detektif_data/index.html
+petualangan_data/index.html
